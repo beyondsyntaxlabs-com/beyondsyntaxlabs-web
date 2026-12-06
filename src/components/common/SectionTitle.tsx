@@ -1,9 +1,25 @@
-export function SectionTitle({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
+export function SectionTitle({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+}) {
   return (
     <div className="max-w-2xl">
-      <p className="mb-4 font-mono text-xs font-medium tracking-[0.16em] text-violet-300 uppercase">{eyebrow}</p>
-      <h2 className="text-3xl font-medium tracking-[-0.04em] text-white sm:text-4xl">{title}</h2>
-      {description && <p className="mt-4 text-base leading-7 text-zinc-400 sm:text-lg">{description}</p>}
+      <p className="mb-2 font-mono text-[11px] font-bold tracking-wider text-indigo-600 dark:text-sky-400 uppercase">
+        {eyebrow}
+      </p>
+      <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-3xl">
+        {title}
+      </h2>
+      {description && (
+        <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          {description}
+        </p>
+      )}
     </div>
   );
 }

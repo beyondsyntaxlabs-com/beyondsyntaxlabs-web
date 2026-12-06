@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Agentic System Design in Modern Java</title>
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1e429f;
+            --text: #1f2937;
+            --text-light: #4b5563;
+            --bg: #ffffff;
+            --code-bg: #f3f4f6;
+            --border: #e5e7eb;
+            --accent: #059669;
+            --warn: #d97706;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary: #60a5fa;
+                --primary-dark: #3b82f6;
+                --text: #f9fafb;
+                --text-light: #9ca3af;
+                --bg: #111827;
+                --code-bg: #1f2937;
+                --border: #374151;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Cover Page */
+        .book-cover {
+            text-align: center;
+            padding: 60px 20px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 50px;
+        }
+        .book-cover h1 {
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+        .book-cover .subtitle {
+            font-size: 1.3rem;
+            color: var(--text-light);
+            font-weight: 400;
+            margin-bottom: 24px;
+        }
+        .book-cover .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--code-bg);
+            border-radius: 12px;
+            padding: 24px 32px;
+            margin-bottom: 60px;
+            border: 1px solid var(--border);
+        }
+        .toc h2 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+        .toc-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .toc-part {
+            font-weight: 700;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+        .toc-item {
+            padding: 4px 0;
+            padding-left: 20px;
+            font-size: 0.95rem;
+        }
+        .toc-item.completed a {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .toc-item.upcoming {
+            color: var(--text-light);
+        }
+
+        /* Chapter Styling */
+        .chapter {
+            margin-bottom: 80px;
+            page-break-before: always;
+        }
+        h1, h2, h3, h4 {
+            color: var(--text);
+            line-height: 1.3;
+        }
+        h1 { font-size: 2.2rem; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-top: 40px; }
+        h2 { font-size: 1.6rem; margin-top: 32px; }
+        h3 { font-size: 1.25rem; margin-top: 24px; }
+
+        blockquote {
+            border-left: 4px solid var(--primary);
+            padding: 12px 20px;
+            margin: 20px 0;
+            background: var(--code-bg);
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            color: var(--text-light);
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        code {
+            font-family: "JetBrains Mono", Menlo, Consolas, Monaco, monospace;
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        pre code {
+            padding: 0;
+            background: none;
+        }
+
+        .alert-box {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 24px 0;
+            border-left: 4px solid var(--primary);
+            background: var(--code-bg);
+        }
+        .alert-box.warn {
+            border-left-color: var(--warn);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            text-align: left;
+        }
+        th {
+            background: var(--code-bg);
+            font-weight: 600;
+        }
+
+        /* Print-to-PDF rules */
+        @media print {
+            body {
+                font-size: 11pt;
+                color: #000;
+                background: #fff;
+            }
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+            .chapter {
+                page-break-before: always;
+            }
+            .book-cover {
+                page-break-after: always;
+                height: 90vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            pre, blockquote {
+                page-break-inside: avoid;
+            }
+            a {
+                text-decoration: none;
+                color: inherit;
+            }
+            @page {
+                margin: 20mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Cover Page -->
+    <div class="book-cover">
+        <span class="badge">Comprehensive 30-Day Engineering Manual</span>
+        <h1>Enterprise Agentic System Design in Modern Java</h1>
+        <div class="subtitle">From First Principles to Production Multi-Agent Systems</div>
+        <p><strong>Companion Code Repository:</strong> <code>~/.gemini/antigravity/scratch/java-agentic-react/</code></p>
+        <p><em>To save as PDF: Press <strong>⌘ + P</strong> (Mac) or <strong>Ctrl + P</strong> (Windows) and select "Save as PDF".</em></p>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="toc">
+        <h2>📑 Master Table of Contents</h2>
+        <ul class="toc-list">
+            <li class="toc-part">Part I: Foundations & The Core Agentic Loop (Days 1–6)</li>
+            <li class="toc-item completed">✅ <a href="#day-01">Day 01: The Agentic Paradigm Shift & The ReAct Pattern in Java</a></li>
+            <li class="toc-item completed">✅ <a href="#day-02">Day 02: Java Records & Immutability in Agent State</a></li>
+            <li class="toc-item completed">✅ <a href="#day-03">Day 03: Reflection, Annotations & Dynamic Tool Discovery</a></li>
+            <li class="toc-item completed">✅ <a href="#day-04">Day 04: Event-Driven Autonomous SRE Agents: Apache Camel 4 EIP, Prometheus & Spring Boot Self-Healing</a></li>
+            <li class="toc-item completed">✅ <a href="#day-05">Day 05: High-Throughput Concurrency with Java 21 Virtual Threads & Structured Concurrency</a></li>
+            <li class="toc-item completed">✅ <a href="#day-06">Day 06: Functional Java & Composable Prompt Pipelines</a></li>
+
+            <li class="toc-part">Part II: Tool Execution, MCP & Skills Architecture (Days 7–12)</li>
+            <li class="toc-item upcoming">⚪ Day 07: Function Calling Protocols & JSON Schema Contracts</li>
+            <li class="toc-item upcoming">⚪ Day 08: Model Context Protocol (MCP) in Java: Architecture & Core Protocol</li>
+            <li class="toc-item upcoming">⚪ Day 09: Building Production MCP Servers in Java</li>
+            <li class="toc-item upcoming">⚪ Day 10: The Modular Agent Skills Architecture</li>
+            <li class="toc-item upcoming">⚪ Day 11: Sandboxing, Safe Execution & Failure Circuit Breakers</li>
+            <li class="toc-item upcoming">⚪ Day 12: Declarative Agents with LangChain4j AiServices</li>
+
+            <li class="toc-part">Part III: Memory, Context & Retrieval-Augmented Generation (Days 13–18)</li>
+            <li class="toc-item upcoming">⚪ Day 13: The Agent Memory Hierarchy</li>
+            <li class="toc-item upcoming">⚪ Day 14: Context Windows, Token Pruning & Sliding Windows</li>
+            <li class="toc-item upcoming">⚪ Day 15: Vector Embeddings & Semantic Search in Java</li>
+            <li class="toc-item upcoming">⚪ Day 16: Enterprise Vector Databases (pgvector & Qdrant)</li>
+            <li class="toc-item upcoming">⚪ Day 17: Advanced Retrieval-Augmented Generation (RAG)</li>
+            <li class="toc-item upcoming">⚪ Day 18: Trajectory Compaction & Episodic Summarization</li>
+
+            <li class="toc-part">Part IV: Workflows, Advanced Planning & Durable State Machines (Days 19–24)</li>
+            <li class="toc-item upcoming">⚪ Day 19: Beyond ReAct: Plan-and-Solve & Tree-of-Thoughts</li>
+            <li class="toc-item upcoming">⚪ Day 20: The Evaluator-Optimizer (Reflexion) Pattern</li>
+            <li class="toc-item upcoming">⚪ Day 21: Agentic Workflows: Prompt Chaining, Routing & Workflow DAGs in Java</li>
+            <li class="toc-item upcoming">⚪ Day 22: Durable Workflow Orchestration with Temporal (Java SDK)</li>
+            <li class="toc-item upcoming">⚪ Day 23: Human-in-the-Loop (HITL) Checkpoints & Approvals</li>
+            <li class="toc-item upcoming">⚪ Day 24: Event-Driven Agent Pipelines with Kafka</li>
+
+            <li class="toc-part">Part V: Multi-Agent Systems & Enterprise Production (Days 25–30)</li>
+            <li class="toc-item upcoming">⚪ Day 25: Multi-Agent Orchestration: The Supervisor & Worker Pattern</li>
+            <li class="toc-item upcoming">⚪ Day 26: Multi-Agent Choreography & Shared Blackboard Architecture</li>
+            <li class="toc-item upcoming">⚪ Day 27: Observability, Tracing & Cost Accounting (OpenTelemetry)</li>
+            <li class="toc-item upcoming">⚪ Day 28: Spring AI & Enterprise Microservices Integration</li>
+            <li class="toc-item upcoming">⚪ Day 29: Production Packaging, Docker & GraalVM Native Image</li>
+            <li class="toc-item upcoming">⚪ Day 30: Capstone Project & Master Review</li>
+        </ul>
+    </div>
+
+    <!-- Chapter 1 -->
+    <div class="chapter" id="day-01">
+        <h1>Day 01: The Agentic Paradigm Shift & The ReAct Pattern in Java</h1>
+        <blockquote>
+            "An LLM that cannot interact with its environment is a brain in a jar. An agent is that brain given hands, eyes, and the ability to act."
+        </blockquote>
+
+        <h2>1. The Paradigm Shift: From Predictor to Actor</h2>
+        <p>Standard Large Language Models (LLMs) operate as next-token prediction engines. While capable of generating fluent prose, they suffer from three core enterprise flaws:</p>
+        <ul>
+            <li><strong>Knowledge Cutoff:</strong> Models cannot access live data without external tools.</li>
+            <li><strong>Hallucination on Computation:</strong> Models generate numbers probabilistically rather than evaluating math deterministically.</li>
+            <li><strong>Lack of Environment Agency:</strong> Models cannot query databases, call APIs, or execute code without a runtime loop.</li>
+        </ul>
+
+        <p>An <strong>Agent</strong> places the LLM inside an autonomous control loop. Instead of answering immediately, the agent iteratively generates <strong>Thoughts</strong>, selects <strong>Actions</strong> (invoking Java tools), and inspects <strong>Observations</strong> until it reaches a grounded conclusion.</p>
+
+        <h2>2. The ReAct Framework</h2>
+        <p>Introduced by Shunyu Yao et al. (Princeton & Google Brain, 2022), ReAct interleaves reasoning and acting:</p>
+        <pre><code>[User Task]
+    │
+    ▼
+┌──────────────┐      ┌─────────────┐      ┌─────────────────┐
+│ 🧠 THOUGHT   │ ───> │ ⚡ ACTION   │ ───> │ 👁️ OBSERVATION  │ ───┐
+│ (Reasoning)  │      │ (Tool Call) │      │ (Tool Result)   │    │
+└──────────────┘      └─────────────┘      └─────────────────┘    │
+    ▲                                                             │
+    └────────────────────── (Repeat Loop) ────────────────────────┘
+    │
+    ▼
+[🏁 FINAL ANSWER]</code></pre>
+
+        <h2>3. Modern Java Features in Agentic Design</h2>
+
+        <h3>A. Java Records for Immutable Trajectory</h3>
+        <p>State in an agent loop must be strictly immutable to avoid race conditions. Java Records provide zero-boilerplate immutable data structures:</p>
+        <pre><code>public sealed interface ReActStep permits 
+        ReActStep.Thought, ReActStep.Action, 
+        ReActStep.Observation, ReActStep.FinalAnswer {
+
+    record Thought(String reasoning) implements ReActStep {}
+    record Action(String toolName, String argument) implements ReActStep {}
+    record Observation(String result) implements ReActStep {}
+    record FinalAnswer(String answer) implements ReActStep {}
+}</code></pre>
+
+        <h3>B. Sealed Interfaces & Exhaustive Pattern Matching</h3>
+        <p>Using <code>sealed</code> interfaces ensures that the Java compiler checks every possible step at compile-time when using <code>switch</code> expressions:</p>
+        <pre><code>switch (step) {
+    case ReActStep.Thought t     -> System.out.println("🧠 Thought: " + t.reasoning());
+    case ReActStep.Action a      -> System.out.println("⚡ Action: " + a.toolName());
+    case ReActStep.Observation o -> System.out.println("👁️  Observation: " + o.result());
+    case ReActStep.FinalAnswer f -> System.out.println("🏁 Final Answer: " + f.answer());
+}</code></pre>
+
+        <h3>C. Custom Annotations & Reflection</h3>
+        <p>We annotate standard Java methods with <code>@Tool</code> so the <code>ToolRegistry</code> can automatically discover them at startup and execute them dynamically:</p>
+        <pre><code>@Tool("Retrieves the current weather report for a given city")
+public String getWeather(@ToolParam("city name") String city) {
+    return "Tokyo: Sunny, 22°C";
+}</code></pre>
+
+        <h3>D. Java 21 Virtual Threads (Project Loom)</h3>
+        <p>Because tool execution frequently performs blocking I/O (REST APIs, databases), tools are executed asynchronously using Virtual Threads:</p>
+        <pre><code>ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+Future&lt;String&gt; result = executor.submit(() -&gt; executeTool(name, arg));</code></pre>
+
+        <h2>4. Live Case Study: The Condition Mismatch Bug</h2>
+        <div class="alert-box warn">
+            <strong>⚠️ Live Failure Analysis:</strong> During our initial test run, the tool calculated tax on $230.50 as <code>$34.57 USD</code>. However, the reasoning model was looking for <code>$34.58 USD</code> in the observation text! Because of this mismatch, the agent called <code>calculateTax</code> repeatedly until hitting its 6-iteration circuit breaker.
+        </div>
+        <p><strong>Key Production Rule:</strong> Never rely on fragile substring matching for agent transitions. Use structured JSON payloads and always configure a hard iteration ceiling.</p>
+
+        <h2>5. Chapter 1 Review & Challenge</h2>
+        <p>Open <code>~/.gemini/antigravity/scratch/java-agentic-react/</code> and add a currency conversion tool to <code>FinancialAndWeatherTools.java</code>. Verify that the agent auto-discovers it via reflection.</p>
+    </div>
+
+    <!-- Chapter 2 -->
+    <div class="chapter" id="day-02">
+        <h1>Day 02: Java Records & Immutability in Agent State</h1>
+        <blockquote>
+            "Classes should be immutable unless there's a very good reason to make them mutable... Immutable objects are simple, thread-safe, and can be shared freely."<br>
+            — <strong>Joshua Bloch, <em>Effective Java</em> (Item 17)</strong>
+        </blockquote>
+
+        <h2>1. The Fallacy of Mutable State in AI Agents</h2>
+        <p>In traditional enterprise Java, developers frequently build domain objects using JavaBeans with setters. In an agentic system, mutable state creates three critical production failure modes:</p>
+        <ul>
+            <li><strong>Concurrent Corruption:</strong> Modern agents execute tool calls concurrently on Java 21 Virtual Threads. Asynchronous tool responses mutating the same list simultaneously cause <code>ConcurrentModificationException</code> or silent data loss.</li>
+            <li><strong>Audit Loss:</strong> When an autonomous agent performs a sensitive action (e.g. database change or cluster restart), you cannot reconstruct <em>why</em> it did so if previous state fields were overwritten.</li>
+            <li><strong>Inability to Replay & Rewind:</strong> In complex workflows (like Evaluator-Optimizer loops), agents must backtrack to earlier iterations. With mutable objects, previous states are lost.</li>
+        </ul>
+
+        <h2>2. Event Sourcing: State as an Append-Only Log</h2>
+        <p>In <em>Designing Data-Intensive Applications</em> (Chapter 11), Martin Kleppmann emphasizes that state is an append-only log of immutable facts. In our flagship system <strong>AutoSRE</strong>, every step of an incident remediation is captured as an immutable event record.</p>
+
+        <h2>3. Java Records: Compact Constructors & Defensive Copying</h2>
+        <p>Java Records (finalized in Java 16) provide transparent, immutable data carriers. In <em>Effective Java</em> (Item 50), Joshua Bloch instructs that defensive copies are required when dealing with mutable parameters.</p>
+        
+        <p>Records introduce the <strong>Compact Constructor</strong> to enforce validation and defensive copying before field assignment:</p>
+        <pre><code>public record IncidentContext(
+    String incidentId,
+    String serviceName,
+    Severity severity,
+    IncidentStatus status,
+    Map&lt;String, String&gt; metadata,
+    Instant createdAt
+) {
+    public IncidentContext {
+        Objects.requireNonNull(incidentId, "incidentId cannot be null");
+        Objects.requireNonNull(serviceName, "serviceName cannot be null");
+
+        // DEFENSIVE COPY: Prevents callers from mutating internal state!
+        metadata = metadata == null ? Map.of() : Map.copyOf(metadata);
+    }
+
+    // Wither pattern: Functional state update
+    public IncidentContext withStatus(IncidentStatus newStatus) {
+        return new IncidentContext(incidentId, serviceName, severity, newStatus, metadata, createdAt);
+    }
+}</code></pre>
+
+        <h2>4. Sealed Event Hierarchies</h2>
+        <p>We represent every state transition as a sealed hierarchy of event records:</p>
+        <pre><code>public sealed interface AgentEvent permits 
+        AgentEvent.IncidentIngested,
+        AgentEvent.HypothesisFormed,
+        AgentEvent.ToolExecuted,
+        AgentEvent.RemediationPlanProposed,
+        AgentEvent.HumanApprovalGranted,
+        AgentEvent.IncidentResolved {
+
+    Instant timestamp();
+
+    record ToolExecuted(
+        Instant timestamp,
+        String toolName,
+        String toolInput,
+        String toolOutput,
+        long durationMs,
+        boolean success
+    ) implements AgentEvent {}
+
+    record RemediationPlanProposed(
+        Instant timestamp,
+        String planDescription,
+        String actionToExecute,
+        boolean requiresHumanApproval
+    ) implements AgentEvent {}
+}</code></pre>
+
+        <h2>5. State Checkpointing for Kubernetes Crash-Resilience</h2>
+        <p>When an agent pod running in Kubernetes is restarted mid-investigation, our <code>StateCheckpointManager</code> serializes the immutable event trajectory to disk or Redis, enabling seamless rehydration without repeating expensive LLM or database calls.</p>
+
+        <h2>6. Chapter 2 Review & Challenge</h2>
+        <p>Open <code>~/.gemini/antigravity/scratch/java-agentic-react/src/main/java/com/agentic/day02_state_immutability/AgentEvent.java</code>, add a <code>RollbackTriggered</code> record to the sealed interface, and observe how the compiler enforces handling inside <code>Day02SimulatedMain.java</code>.</p>
+    </div>
+
+    <!-- Chapter 3 -->
+    <div id="day-03" class="chapter">
+        <span class="badge">Day 03</span>
+        <h1>Reflection, Annotations & Dynamic Tool Discovery</h1>
+        <blockquote>
+            <em>"Reflection is powerful, but it should be used with great care and discipline. When designing extensible systems, reflection allows frameworks to discover and invoke user-supplied code dynamically without compile-time coupling."</em><br>
+            — <strong>Joshua Bloch, Effective Java (Item 65)</strong>
+        </blockquote>
+
+        <h2>1. The Anti-Pattern: Hardcoded Tool Routing</h2>
+        <p>Hardcoding tool execution in massive <code>if-else</code> or <code>switch</code> blocks violates the Open/Closed Principle and tightly couples the core cognitive loop to concrete implementations. As your tool inventory scales from 3 to 100+, the routing logic becomes an unmaintainable bottleneck.</p>
+
+        <h2>2. Custom Runtime Annotations (@Tool & @ToolParam)</h2>
+        <p>We define lightweight metadata annotations retained at runtime so developers can turn any standard method into an AI-invocable tool:</p>
+        <pre><code>@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface Tool {
+    String value(); // Human & LLM documentation
+}
+
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.PARAMETER)
+public @interface ToolParam {
+    String value();
+    boolean required() default true;
+}</code></pre>
+
+        <h2>3. Reflection Scanning & OpenAPI Schema Extraction</h2>
+        <p>Our <code>ProductionToolRegistry</code> inspects target objects using <code>Class.getDeclaredMethods()</code>, extracts parameter types, and auto-generates both plain-text ReAct prompts and standard <strong>OpenAPI / OpenAI Function Calling JSON Schemas</strong>:</p>
+        <pre><code>ProductionToolRegistry registry = new ProductionToolRegistry();
+registry.registerTools(new DatabaseDiagnosticsTools());
+registry.registerTools(new ProductionInfraTools());
+
+// Generates standard JSON Schema contract for tool calling:
+String jsonSchema = registry.getOpenAiToolsSchema();</code></pre>
+
+        <h2>4. Zero-Contention Virtual Thread Invocation</h2>
+        <p>To prevent blocking OS platform threads during external tool execution (HTTP calls, Docker CLI commands, database queries), tools are invoked on lightweight <strong>Java 21 Virtual Threads</strong> via <code>Executors.newVirtualThreadPerTaskExecutor()</code>.</p>
+
+        <h2>5. Chapter 3 Review & Hands-on Verification</h2>
+        <p>Run the Chapter 3 lab from your terminal:</p>
+        <pre><code>./gradlew runDay03</code></pre>
+        <p>Add a new <code>@Tool</code> method to <code>FinancialAndWeatherTools.java</code> and observe how it is instantly discovered and exposed in the schema without modifying the registry engine.</p>
+    </div>
+
+    <!-- Chapter 4 -->
+    <div class="chapter" id="day-04">
+        <h1>Day 04: Event-Driven Autonomous SRE Agents & Resilient Messaging</h1>
+        <blockquote>
+            "If a system relies on a crashing microservice to report its own crash, you haven't built an observability architecture—you've built a silent failure waiting to happen. True resilience requires external watchdogs, decoupled message queues, and autonomous agents that can diagnose and heal infrastructure without human fatigue."
+        </blockquote>
+
+        <h2>1. The Architectural Dilemma: Microservice Self-Alerting vs. External Watchdog</h2>
+        <p>A common beginner mistake is designing microservices to catch their own fatal database exceptions and push an alert message to a broker. In enterprise production systems, this represents a severe anti-pattern:</p>
+        
+        <div class="alert-box warn">
+            <strong>❌ The Dead Man Can't Call 911 Problem:</strong> When a Spring Boot microservice exhausts its HikariCP connection pool or suffers thread starvation, its JVM threads block in <code>TIMED_WAIT</code>, network socket pools exhaust, and OOM killers terminate the process. Code inside the crashing pod cannot reliably execute serialization or AMQP transmission. The failure is silent.
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Dimension</th>
+                    <th>Microservice Self-Alerting (Push)</th>
+                    <th>Prometheus + Alertmanager (Pull)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Fault Isolation</strong></td>
+                    <td>❌ Coupled: Crashes with the service</td>
+                    <td>✅ Independent out-of-band monitoring</td>
+                </tr>
+                <tr>
+                    <td><strong>Hardware Panic / OOMKill</strong></td>
+                    <td>❌ Silent death: zero alerts dispatched</td>
+                    <td>✅ Instant alert on scrape timeout (<code>up == 0</code>)</td>
+                </tr>
+                <tr>
+                    <td><strong>Alert Storm Protection</strong></td>
+                    <td>❌ Uncontrolled DDOS from hundreds of pods</td>
+                    <td>✅ Centralized deduplication & rate limiting</td>
+                </tr>
+                <tr>
+                    <td><strong>Resolution Confirmation</strong></td>
+                    <td>❌ Unable to verify own recovery reliably</td>
+                    <td>✅ Automated <code>status: resolved</code> webhook</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. End-to-End Enterprise Architecture</h2>
+        <pre><code>[Spring Boot 3 (Port 8081)] <─── Scrapes /actuator/prometheus ─── [Prometheus Server]
+      │ (HikariPool-StockAlert)                                           │
+      ▼                                                                   ▼
+[PostgreSQL 16 (Port 5432)]                                      [Alertmanager]
+                                                                          │ (Webhook)
+                                                                          ▼
+[Durable Audit JSON] <── [Java 21 SRE Agent] <─── [RabbitMQ] <─── [Alert Bridge]
+   (Checkpoints)         (Virtual Threads)        (AMQP Queue)</code></pre>
+
+        <h2>3. RabbitMQ & Ingestion Shock Absorber</h2>
+        <p>Decoupling Prometheus Alertmanager from the Java AI Agent via RabbitMQ provides three critical guarantees:</p>
+        <ul>
+            <li><strong>GPU & Memory Budget Protection:</strong> Local LLMs (e.g., <code>qwen3.5:9b</code> on 24GB RAM) cannot handle parallel bursts of 50 ReAct loops. Throttling concurrency ensures the agent consumes and resolves exactly one incident at a time.</li>
+            <li><strong>Guaranteed At-Least-Once Delivery:</strong> Messages remain safely queued in RabbitMQ until the agent completes remediation and acknowledges completion.</li>
+            <li><strong>Durable Backpressure:</strong> Sudden spikes in alerts do not crash the agent or cause dropped notifications.</li>
+        </ul>
+
+        <h2>4. Universal Broker Abstraction with Apache Camel 4 (EIP)</h2>
+        <p>In enterprise microservices, hardcoding broker-specific clients (like raw <code>amqp-client</code> or procedural <code>RabbitTemplate</code>) tightly couples your agent to a single transport. If the organization migrates from RabbitMQ to <strong>Apache Kafka</strong>, <strong>AWS SQS</strong>, or <strong>ActiveMQ Artemis</strong>, a hardcoded agent would require rewriting listener code, container factories, and acknowledgment semantics.</p>
+        <p>We solve this using <strong>Apache Camel 4</strong> Enterprise Integration Patterns (EIP):</p>
+        
+        <pre><code>┌────────────────────────────────────────────────────────────────────────┐
+│ Apache Camel 4 EIP Route: from("{{agent.ingress.endpoint}}")          │
+│   ├── Unmarshals JSON via Jackson -> IncidentAlertPayload              │
+│   ├── Throttles: throttle(1) (Prevents LLM GPU/VRAM exhaustion)        │
+│   └── Invokes: bean(incidentRemediationEngine, "processIncident")      │
+└────────────────────────────────────────────────────────────────────────┘</code></pre>
+
+        <h3>Universal Ingress URI Matrix</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Target Broker</th>
+                    <th>Endpoint URI in <code>application.yml</code></th>
+                    <th>Agent Code Changes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>RabbitMQ (Active)</strong></td>
+                    <td><code>spring-rabbitmq:default?queues=stock.alerts.incidents&autoDeclare=false</code></td>
+                    <td><span class="badge" style="background:#def7ec;color:#03543f;">Zero Code Changes</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Apache Kafka</strong></td>
+                    <td><code>kafka:stock.alerts.incidents?brokers=localhost:9092&groupId=sre-agent</code></td>
+                    <td><span class="badge" style="background:#def7ec;color:#03543f;">Zero Code Changes</span></td>
+                </tr>
+                <tr>
+                    <td><strong>AWS SQS</strong></td>
+                    <td><code>aws2-sqs://stock-alerts-incidents</code></td>
+                    <td><span class="badge" style="background:#def7ec;color:#03543f;">Zero Code Changes</span></td>
+                </tr>
+                <tr>
+                    <td><strong>ActiveMQ Artemis (JMS)</strong></td>
+                    <td><code>jms:queue:stock.alerts.incidents</code></td>
+                    <td><span class="badge" style="background:#def7ec;color:#03543f;">Zero Code Changes</span></td>
+                </tr>
+                <tr>
+                    <td><strong>In-Memory Testing</strong></td>
+                    <td><code>direct:test-incident-queue</code></td>
+                    <td><span class="badge" style="background:#def7ec;color:#03543f;">Zero Code Changes</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>5. Spring Boot 3 & Camel 4 Implementation</h2>
+        <p>The declarative Camel route unmarshals incoming JSON alerts, enforces the <code>throttle(1)</code> rate limiter EIP, and routes cleanly to our broker-free core engine:</p>
+        <pre><code>@Component
+public class IncidentAlertRoute extends RouteBuilder {
+
+    private final IncidentRemediationEngine remediationEngine;
+    private final String ingressEndpoint;
+
+    public IncidentAlertRoute(
+            IncidentRemediationEngine remediationEngine,
+            @Value("${agent.ingress.endpoint}") String ingressEndpoint) {
+        this.remediationEngine = remediationEngine;
+        this.ingressEndpoint = ingressEndpoint;
+    }
+
+    @Override
+    public void configure() {
+        errorHandler(defaultErrorHandler().maximumRedeliveries(2).redeliveryDelay(2000));
+
+        from(ingressEndpoint)
+            .routeId("incident-alert-ingress-route")
+            // 1. Unmarshal JSON into universal domain record
+            .unmarshal().json(JsonLibrary.Jackson, IncidentAlertPayload.class)
+            // 2. Throttler EIP: Protects local LLM memory during alert storms
+            .throttle(1)
+            // 3. Service Activator EIP: Invoke broker-free core engine
+            .bean(remediationEngine, "processIncident");
+    }
+}</code></pre>
+
+        <p>The core service <code>IncidentRemediationEngine</code> has <strong>zero coupling to RabbitMQ or Camel</strong>, using Java 21 Virtual Threads, SLF4J structured logging, and sealed event-sourcing:</p>
+        <pre><code>@Service
+public class IncidentRemediationEngine {
+
+    private static final Logger log = LoggerFactory.getLogger(IncidentRemediationEngine.class);
+    private final ReActAgent agent;
+    private final LLMProvider llmProvider;
+
+    public void processIncident(IncidentAlertPayload alert) {
+        if (alert.isResolved()) {
+            log.info("🟢 [ALERT RESOLVED] Upstream monitor confirmed incident '{}' resolved.", alert.alertName());
+            return;
+        }
+
+        // 1. Create Immutable Day 02 Incident Context
+        IncidentContext incident = new IncidentContext(...);
+        AgentTrajectory trajectory = new AgentTrajectory(...);
+
+        // 2. Launch Autonomous ReAct Cognitive Loop
+        ReActAgent.ExecutionResult execResult = agent.execute(task, llmProvider);
+
+        // 3. Reconstruct Event-Sourced Trajectory via Java 21 Pattern Matching
+        for (ReActStep step : execResult.trajectory()) {
+            switch (step) {
+                case ReActStep.Thought t -> trajectory = trajectory.appendEvent(...);
+                case ReActStep.Action a  -> trajectory = trajectory.appendEvent(...);
+                case ReActStep.Observation o -> {}
+                case ReActStep.FinalAnswer f -> {}
+            }
+        }
+
+        // 4. Save Durable Audit Checkpoint
+        StateCheckpointManager.saveCheckpoint(checkpointPath, trajectory);
+    }
+}</code></pre>
+
+        <h2>6. Autonomous Self-Healing in Action</h2>
+        <p>In our live lab execution against a real PostgreSQL 16 database and Spring Boot 3 service:</p>
+        <ol>
+            <li><strong>Fault Injected:</strong> 10 leaked transactions ran <code>SELECT pg_sleep(180)</code>, locking all 10 Hikari connections and dropping <code>/actuator/health</code> to 503 DOWN.</li>
+            <li><strong>Alert Fired:</strong> Prometheus detected <code>hikaricp_connections_active >= 10</code> and routed <code>StockDatabasePoolExhausted</code> to Alertmanager.</li>
+            <li><strong>Incident Queued:</strong> Alertmanager pushed the payload through the RabbitMQ bridge into <code>stock.alerts.incidents</code>.</li>
+            <li><strong>Camel Ingress:</strong> Camel consumed the alert, unmarshaled into <code>IncidentAlertPayload</code>, applied <code>throttle(1)</code>, and dispatched to <code>IncidentRemediationEngine</code>.</li>
+            <li><strong>Agent Remediation:</strong> The Java Agent queried <code>pg_stat_activity</code>, identified the 10 stuck PIDs, executed <code>terminateStuckPostgresBackends()</code>, and verified that <code>/actuator/health</code> returned to HTTP 200 UP.</li>
+            <li><strong>Audit Saved:</strong> An immutable 14-event checkpoint was persisted to disk (<code>build/stock-incident-INC-*.json</code>).</li>
+        </ol>
+
+        <h2>7. Chapter 4 Review & Hands-on Verification</h2>
+        <p>Run the full Spring Boot 3 + Camel 4 SRE agent from your terminal:</p>
+        <pre><code>./gradlew runStockAlertAgent</code></pre>
+        <p>In a separate terminal, trigger the chaos endpoint and watch the agent resolve the incident in real time:</p>
+        <pre><code>curl -X POST http://localhost:8081/api/alerts/simulate-db-crash</code></pre>
+    </div>
+
+    <!-- Chapter 5 -->
+    <div class="chapter" id="day-05">
+        <h1>Day 05: High-Throughput Concurrency with Java 21 Virtual Threads & Structured Concurrency</h1>
+        <blockquote>
+            "When an autonomous agent must query ten distributed services, sequential execution is an SLA suicide pact, and traditional platform thread pools risk OS kernel starvation. Virtual threads and structured concurrency allow agents to fan out thousands of concurrent probes, bind them to strict deadline scopes, and cancel hanging dependencies cleanly without orphan thread or socket leaks."
+        </blockquote>
+
+        <h2>1. The Problem: Layman's Explanation vs. Production Mechanics</h2>
+        
+        <h3>The Layman Analogy: The Emergency Travel Agent</h3>
+        <p>Imagine you are an emergency travel agent trying to book an urgent flight for a VIP client. To find the fastest available route, you need status updates from <strong>10 different airlines</strong> (Delta, United, Emirates, Lufthansa, Singapore Airlines, etc.):</p>
+        
+        <div class="alert-box warn">
+            <strong>🐢 Sequential (One-by-One):</strong> You call Airline 1 (wait 3s), Airline 2 (wait 3s), Airline 3 (phone rings forever... 15s). Total time: >30 seconds. The flight has already taken off, and the customer missed their flight!<br/><br/>
+            <strong>🏢 Traditional Platform Threads (10 Full-Time Assistants):</strong> You hire 10 expensive full-time assistants sitting at physical desks. If 500 customers walk in simultaneously, your office runs out of physical desk space and crashes.<br/><br/>
+            <strong>⚡ Modern Java 21 Virtual Threads & Structured Concurrency:</strong> You dispatch 10 instant digital messages in 1 millisecond. You set a strict timer: <em>"Everyone has exactly 1.5 seconds to reply. If you don't reply in 1.5s, you are canceled."</em> 7 airlines reply in 200ms. 3 airlines hang. At the 1.5-second mark, the hung calls are cut off. Total time: 1.5 seconds flat!
+        </div>
+
+        <h3>The Technical Reality: Linux Kernel pthreads vs. Java 21 Loom</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dimension</th>
+                    <th>Platform Threads (1:1 OS pthread)</th>
+                    <th>Virtual Threads (Java 21 Project Loom)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Memory Footprint</strong></td>
+                    <td>~1 MB pre-allocated OS stack per thread</td>
+                    <td>~200–500 Bytes on the Java heap</td>
+                </tr>
+                <tr>
+                    <td><strong>Concurrency Limit</strong></td>
+                    <td>A few thousand before OS OOM / crashing</td>
+                    <td>Millions running concurrently</td>
+                </tr>
+                <tr>
+                    <td><strong>Blocking Socket I/O</strong></td>
+                    <td>Blocks underlying OS kernel thread</td>
+                    <td>Unmounts from carrier thread; zero CPU waste</td>
+                </tr>
+                <tr>
+                    <td><strong>Cancellation & Leaks</strong></td>
+                    <td>Orphan tasks continue running in background</td>
+                    <td><code>StructuredTaskScope</code> cancels all subtasks cleanly</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Architecture: Multi-Exchange Dependency Latency Cascade</h2>
+        <pre><code>[10 Distributed Exchange Gateways] ─── (3 Feeds Hanging on Network Stalls)
+  ├── NASDAQ (50ms - OK)
+  ├── NYSE (80ms - OK)
+  ├── Tokyo-TSE (💥 8s Simulated Hang)
+  ├── DarkPool-SigmaX (💥 8s Simulated Hang)
+  └── Finnhub-API (💥 8s Simulated Packet Loss)
+               │
+               ▼
+[StructuredToolExecutor] (Java 21 VirtualThreadPerTaskExecutor)
+  ├── Fans out 10 probes concurrently
+  ├── Deadline Guard: 1500ms
+  └── Cut off hung feeds cleanly at 1500ms (zero orphan leaks)
+               │
+               ▼
+[ReAct Autonomous Agent]
+  ├── Diagnoses: 7 Healthy, 3 Degraded
+  ├── Action: isolateDegradedGateways("Tokyo-TSE, DarkPool-SigmaX, Finnhub-API")
+  └── Outcome: Order flow rerouted to active feeds; SLA restored in 1.5s!</code></pre>
+
+        <h2>3. Java 21 Implementation</h2>
+        <p>The <code>StructuredToolExecutor</code> fans out all probes across Virtual Threads and enforces a strict lexical deadline:</p>
+        <pre><code>try (ExecutorService virtualExecutor = Executors.newVirtualThreadPerTaskExecutor()) {
+    // 1. Fan-out on Virtual Threads
+    for (var entry : tasks.entrySet()) {
+        futures.put(entry.getKey(), virtualExecutor.submit(entry.getValue()));
+    }
+
+    long deadlineNanos = System.nanoTime() + deadline.toNanos();
+
+    // 2. Structured Deadline Join
+    for (var entry : futures.entrySet()) {
+        String gateway = entry.getKey();
+        Future&lt;GatewayProbeResult&gt; future = entry.getValue();
+        long remainingMillis = Math.max(0, TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime()));
+
+        try {
+            if (remainingMillis &gt; 0) {
+                results.add(future.get(remainingMillis, TimeUnit.MILLISECONDS));
+            } else {
+                future.cancel(true); // Cancel hung virtual thread
+                results.add(GatewayProbeResult.timeoutCancelled(gateway, deadline.toMillis(), "virtual-thread", true));
+            }
+        } catch (TimeoutException e) {
+            future.cancel(true); // Cut off immediately
+            results.add(GatewayProbeResult.timeoutCancelled(gateway, deadline.toMillis(), "virtual-thread", true));
+        }
+    }
+} // AutoCloseable guarantees all virtual threads are terminated before exit</code></pre>
+
+        <h2>4. Live Hands-on Verification</h2>
+        <p>Run the Day 05 live SRE demonstration from your terminal:</p>
+        <pre><code>./gradlew runDay05</code></pre>
+        <p>Run the unit tests verifying Virtual Thread execution and deadline cancellation:</p>
+        <pre><code>./gradlew test --tests "*Day05*"</code></pre>
+    </div>
+
+    <!-- Chapter 6 -->
+    <div class="chapter" id="day-06">
+        <h1>Day 06: Functional Java & Composable Prompt Pipelines</h1>
+        <blockquote>
+            "If an autonomous agent injects raw incident logs directly into an LLM prompt, you haven't built an AI assistant—you've built an active PII exfiltration pipeline. Enterprise agents require pure functional transformations: composing security redactions, topology enrichment, and few-shot reasoning like Lego bricks before a single token reaches the model."
+        </blockquote>
+
+        <h2>1. The Problem: Layman's Explanation vs. Production Mechanics</h2>
+        
+        <h3>The Layman Analogy: The Multi-Stage Water Filtration Plant</h3>
+        <p>Imagine a municipal water treatment facility that pulls water from a muddy river to supply drinking water to homes:</p>
+        
+        <div class="alert-box warn">
+            <strong>🚰 Raw Muddy River Water:</strong> Contains leaves, mud, pesticides, toxic chemicals, and bacteria.<br/><br/>
+            <strong>🏭 The Conveyor Belt Stations:</strong>
+            <ul>
+                <li><strong>Station 1 (Coarse Filter):</strong> Removes leaves and debris.</li>
+                <li><strong>Station 2 (Carbon Filter):</strong> Traps toxic chemicals and pesticides.</li>
+                <li><strong>Station 3 (Mineral Injector):</strong> Adds essential calcium and magnesium.</li>
+                <li><strong>Station 4 (Safety Inspector):</strong> Certifies 100% purity before releasing to homes.</li>
+            </ul>
+            <strong>💥 What if you skip the filters?</strong> You dump toxic river water directly onto dining tables. People get poisoned, and the water authority is shut down!<br/><br/>
+            <strong>🛡️ In AI Agents:</strong> Raw telemetry from a crashing microservice is like muddy water—it contains <strong>customer credit card numbers, database passwords, user SSNs, and authentication tokens</strong>. Blindly dumping raw logs into an LLM causes severe GDPR / PCI-DSS compliance breaches with millions in regulatory fines. We need a <strong>Composable Functional Prompt Pipeline</strong>!
+        </div>
+
+        <h3>The Technical Reality: String Concatenation vs. Functional Java</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dimension</th>
+                    <th>Ad-Hoc String Concatenation</th>
+                    <th>Java 21 Functional Pipeline</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>PII / PCI Security</strong></td>
+                    <td>❌ Credit cards, SSNs, passwords leaked to LLM token logs</td>
+                    <td>✅ Pure regex filters mask sensitive data into audit tokens</td>
+                </tr>
+                <tr>
+                    <td><strong>Prompt Injection</strong></td>
+                    <td>❌ Unsanitized inputs can hijack LLM system instructions</td>
+                    <td>✅ Strict structural separation of instructions and data</td>
+                </tr>
+                <tr>
+                    <td><strong>Unit Testability</strong></td>
+                    <td>❌ Untestable without mocking complex LLM network calls</td>
+                    <td>✅ Sub-millisecond JUnit 5 tests with zero dependencies</td>
+                </tr>
+                <tr>
+                    <td><strong>Composability</strong></td>
+                    <td>❌ Rigid, hard-coded string manipulation</td>
+                    <td>✅ Composable via <code>Function.andThen()</code> & fluent builder</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Architecture: The Security & Enrichment Pipeline</h2>
+        <pre><code>[Raw Crashing Incident Log] ─── (Contains Credit Cards, DB Passwords, Bearer Tokens, SSNs)
+               │
+               ▼
+[PromptPipeline.standardEnterprisePipeline()]
+  ├── 1. maskCreditCards()         ──> [REDACTED_PCI_CARD]
+  ├── 2. maskDbPasswords()         ──> password=[REDACTED_PASSWORD]
+  ├── 3. maskBearerTokens()        ──> Bearer [REDACTED_BEARER_TOKEN]
+  ├── 4. maskSocialSecurityNumbers()──> [REDACTED_SSN]
+  ├── 5. attachServiceTopology()   ──> Injects cluster: prod-us-east-k8s, tier: P1
+  ├── 6. injectDynamicFewShot()    ──> Injects Postgres deadlock SRE few-shot runbook
+  └── 7. Compliance Guards         ──> Validates zero leaked secrets in &lt; 500µs!
+               │
+               ▼
+[Clean, Enriched PromptContext]
+               │
+               ▼
+[ReAct Autonomous SRE Agent] ────> [Ollama qwen3.5:9b] ────> [Durable Audit Checkpoint JSON]</code></pre>
+
+        <h2>3. Java 21 Functional Implementation</h2>
+        <p>The composable pipeline engine chains pure functional filters using <code>Function.andThen()</code>:</p>
+        <pre><code>public class PromptPipeline {
+
+    public static PromptPipeline standardEnterprisePipeline() {
+        return builder()
+                .addFilter(SecurityRedactionFilters::maskCreditCards)
+                .addFilter(SecurityRedactionFilters::maskDbPasswords)
+                .addFilter(SecurityRedactionFilters::maskBearerTokens)
+                .addFilter(SecurityRedactionFilters::maskSocialSecurityNumbers)
+                .addFilter(SecurityRedactionFilters::maskEmails)
+                .addFilter(ContextEnrichmentFilters::attachServiceTopology)
+                .addFilter(ContextEnrichmentFilters::attachRunbookLinks)
+                .addFilter(FewShotInjectionFilters::injectDynamicFewShot)
+                .addValidator(ctx -> !ctx.currentPrompt().contains("4532-"))
+                .addValidator(ctx -> !ctx.currentPrompt().contains("SuperSecretPostgresPass"))
+                .addValidator(ctx -> ctx.redactionCount() > 0)
+                .build();
+    }
+}</code></pre>
+
+        <h2>4. Live Hands-on Verification</h2>
+        <p>Run the Day 06 live SRE compliance demonstration from your terminal:</p>
+        <pre><code>./gradlew runDay06</code></pre>
+        <p>Run the automated unit test suite verifying zero PII leakage and functional immutability:</p>
+        <pre><code>./gradlew test --tests "*Day06*"</code></pre>
+    </div>
+
+</div>
+
+</body>
+</html>

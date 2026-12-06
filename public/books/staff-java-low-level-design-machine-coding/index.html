@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Java (Java 9 to 21) Master Guide: Zero to Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-light: #ffedd5;
+      --accent: #2563eb;
+      
+      /* Real Website Code Block IDE Theme (One Dark Pro / Tokyo Night hybrid) */
+      --code-bg: #111520;
+      --code-header-bg: #181e2e;
+      --code-border: rgba(255, 255, 255, 0.1);
+      --code-text: #e2e8f0;
+      --code-line-num: #475569;
+      --code-line-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #f1f5f9;
+      --inline-code-border: #e2e8f0;
+      --inline-code-text: #c2410c;
+      
+      --callout-info-bg: #eff6ff;
+      --callout-info-border: #3b82f6;
+      --callout-important-bg: #faf5ff;
+      --callout-important-border: #a855f7;
+      --callout-warning-bg: #fffbeb;
+      --callout-warning-border: #f59e0b;
+      --callout-tip-bg: #f0fdf4;
+      --callout-tip-border: #22c55e;
+      
+      --sidebar-w: 320px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0a0d14;
+      --bg-card: #10141e;
+      --bg-sidebar: #0e121b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --border: #1e2638;
+      
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-light: rgba(249, 115, 22, 0.15);
+      --accent: #3b82f6;
+      
+      --code-bg: #0d111a;
+      --code-header-bg: #141a27;
+      --code-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #1a2234;
+      --inline-code-border: #2c3852;
+      --inline-code-text: #fb923c;
+      
+      --callout-info-bg: #172554;
+      --callout-important-bg: #2e1065;
+      --callout-warning-bg: #451a03;
+      --callout-tip-bg: #052e16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sidebar-header p {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-top: 0.25rem;
+    }
+
+    ul.nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    ul.nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    ul.nav-links a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    main.content {
+      flex: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 2.5rem 6rem 2.5rem;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .chapter-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.75rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    h1.chapter-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 2.25rem;
+      margin-bottom: 0.85rem;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 1.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    ul, ol {
+      margin-left: 1.75rem;
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* ==========================================================================
+       REAL CODE WEBSITE STYLING (IDE GRADE)
+       ========================================================================== */
+
+    .code-block-wrapper {
+      margin: 2rem 0;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-block-wrapper:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 6px 14px -2px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1.1rem;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+
+    .code-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mac-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .mac-dot.red    { background-color: #ff5f56; border: 0.5px solid #e0443e; }
+    .mac-dot.yellow { background-color: #ffbd2e; border: 0.5px solid #dea123; }
+    .mac-dot.green  { background-color: #27c93f; border: 0.5px solid #1aab29; }
+
+    .code-lang-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-header-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2) !important;
+      color: #4ade80 !important;
+      border-color: rgba(34, 197, 94, 0.5) !important;
+    }
+
+    /* Pre & Code Surface */
+    pre.code-pre {
+      margin: 0;
+      padding: 1.25rem 0;
+      background: transparent;
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.68;
+      letter-spacing: -0.01em;
+      overflow-x: auto;
+      tab-size: 4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-variant-ligatures: normal;
+      font-feature-settings: "liga" 1, "calt" 1;
+    }
+
+    code.code-body {
+      display: block;
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Line Numbers Gutter */
+    .code-line {
+      display: flex;
+      min-height: 1.68em;
+      transition: background-color 0.15s ease;
+    }
+
+    .code-line:hover {
+      background-color: rgba(255, 255, 255, 0.035);
+    }
+
+    .line-num {
+      width: 3.4rem;
+      min-width: 3.4rem;
+      padding-right: 1.1rem;
+      text-align: right;
+      color: var(--code-line-num);
+      user-select: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-right: 1px solid var(--code-line-border);
+    }
+
+    .line-content {
+      flex: 1;
+      padding-left: 1.1rem;
+      padding-right: 1.5rem;
+      white-space: pre;
+    }
+
+    .code-plain {
+      padding: 0 1.5rem;
+      white-space: pre;
+    }
+
+    /* Sleek Dark Scrollbars */
+    pre.code-pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre.code-pre::-webkit-scrollbar-track {
+      background: var(--code-bg);
+    }
+    pre.code-pre::-webkit-scrollbar-thumb {
+      background: #2b354b;
+      border-radius: 4px;
+    }
+    pre.code-pre::-webkit-scrollbar-thumb:hover {
+      background: #3e4c6b;
+    }
+
+    /* ==========================================================================
+       SYNTAX TOKENS (One Dark Pro / JetBrains Modern Highlighting)
+       ========================================================================== */
+    .tok-keyword    { color: #c678dd; font-weight: 600; } /* class, public, new, var, try, catch */
+    .tok-type       { color: #e5c07b; font-weight: 600; } /* VirtualThread, Thread, String, Long */
+    .tok-method     { color: #61afef; }                   /* ofVirtual, start, join, println */
+    .tok-string     { color: #98c379; }                   /* "Hello World" */
+    .tok-number     { color: #d19a66; }                   /* 10_000, 200, 40 */
+    .tok-literal    { color: #e06c75; font-weight: 600; } /* true, false, null */
+    .tok-comment    { color: #7f848e; font-style: italic; opacity: 0.9; } /* // comments */
+    .tok-annotation { color: #e5c07b; font-style: italic; } /* @Override */
+    .tok-operator   { color: #56b6c2; }                   /* ->, ::, ==, != */
+    .tok-property   { color: #e06c75; font-weight: 600; } /* JSON keys */
+    .tok-command    { color: #61afef; font-weight: 600; } /* java, javac, rsync */
+    .tok-flag       { color: #d19a66; }                   /* -Djdk..., -Xss */
+    .tok-var        { color: #e06c75; }                   /* $VAR */
+    .tok-prompt     { color: #64748b; user-select: none; }/* $ */
+
+    /* Inline Code (inside prose) */
+    p code, li code, td code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      font-weight: 600;
+      padding: 0.18rem 0.45rem;
+      border-radius: 5px;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      border: 1px solid var(--inline-code-border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid;
+      padding: 1.1rem 1.35rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.5rem 0;
+    }
+
+    .callout-info { background: var(--callout-info-bg); border-color: var(--callout-info-border); }
+    .callout-important { background: var(--callout-important-bg); border-color: var(--callout-important-border); }
+    .callout-warning { background: var(--callout-warning-bg); border-color: var(--callout-warning-border); }
+    .callout-tip { background: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
+
+    .callout-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-sidebar);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    hr.divider {
+      border: 0;
+      height: 1px;
+      background: var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ==========================================================================
+       PUBLICATION-GRADE PRINT STYLESHEET (A4 & Letter Zero-Cutting Optimization)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm 16mm 12mm;
+    }
+
+    @media print {
+      /* 1. Global Reset & Clean Paper Layout */
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 9.5pt !important;
+        line-height: 1.5 !important;
+      }
+
+      aside.sidebar, .top-controls, .copy-btn, .mac-dots {
+        display: none !important;
+      }
+
+      main.content {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 2. Chapters & Headings */
+      .chapter-container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 0 2rem 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      h1.chapter-title {
+        font-size: 17pt !important;
+        color: #000000 !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-bottom: 2px solid #000000 !important;
+        padding-bottom: 0.35rem !important;
+      }
+
+      h2, h3, h4 {
+        color: #0f172a !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      h2 {
+        font-size: 13pt !important;
+        margin-top: 1.4rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding-bottom: 0.2rem !important;
+      }
+      h3 { font-size: 11pt !important; margin-top: 1.1rem !important; }
+
+      a {
+        color: #0f172a !important;
+        text-decoration: underline !important;
+      }
+
+      /* 3. SIMPLE READABLE NO-COLOR PRINT CODE BLOCKS (Zero Cutting) */
+      .code-block-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 4px !important;
+        margin: 0.8rem 0 !important;
+        page-break-inside: auto !important;     /* Multi-page code blocks */
+        break-inside: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;         /* Clean white paper background */
+      }
+
+      .code-header {
+        background: #f1f5f9 !important;         /* Light paper header */
+        color: #0f172a !important;
+        padding: 0.3rem 0.6rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      .code-lang-pill {
+        color: #1e293b !important;
+        background: #e2e8f0 !important;
+        border: 1px solid #94a3b8 !important;
+        font-size: 7pt !important;
+        font-weight: 700 !important;
+        padding: 1px 6px !important;
+        text-transform: uppercase !important;
+      }
+
+      pre.code-pre {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0.5rem 0 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.45 !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;       /* Soft wrap long lines cleanly */
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      code.code-body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+      }
+
+      .code-line {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        min-height: auto !important;
+        page-break-inside: avoid !important;    /* Single lines never sliced across page breaks */
+        break-inside: avoid !important;
+        background: transparent !important;
+      }
+
+      .code-line:hover {
+        background: transparent !important;
+      }
+
+      .line-num {
+        width: 2.2rem !important;
+        min-width: 2.2rem !important;
+        padding-right: 0.5rem !important;
+        font-size: 6.8pt !important;
+        color: #94a3b8 !important;
+        background: #f8fafc !important;
+        border-right: 1px solid #cbd5e1 !important;
+        user-select: none !important;
+      }
+
+      .line-content {
+        flex: 1 !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        color: #0f172a !important;
+      }
+
+      .code-plain {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 0.6rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        font-size: 7.2pt !important;
+        line-height: 1.35 !important;
+      }
+
+      /* RESET SYNTAX HIGHLIGHTING TO SIMPLE READABLE BOOK PRINT FORMAT (NO NEON COLORS) */
+      .syn-kw {
+        color: #000000 !important;
+        font-weight: 700 !important;           /* Bold keywords (public, class, if, return) */
+      }
+
+      .syn-type {
+        color: #0f172a !important;
+        font-weight: 600 !important;           /* Semi-bold types (String, List, Thread) */
+      }
+
+      .syn-fn {
+        color: #000000 !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-str {
+        color: #1e293b !important;             /* Crisp charcoal strings */
+        font-style: normal !important;
+      }
+
+      .syn-com {
+        color: #64748b !important;             /* Muted italic slate for comments */
+        font-style: italic !important;
+      }
+
+      .syn-ann {
+        color: #334155 !important;             /* Crisp charcoal annotations */
+        font-style: italic !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-num, .syn-lit {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-op {
+        color: #1e293b !important;
+      }
+
+      /* 4. Tables & Callouts for Simple Readable Paper */
+      .table-container {
+        overflow: visible !important;
+        margin: 1rem 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        background: #ffffff !important;
+      }
+
+      table {
+        font-size: 8pt !important;
+        width: 100% !important;
+        page-break-inside: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #94a3b8 !important;
+      }
+
+      td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #1e293b !important;
+      }
+
+      th, td {
+        padding: 0.35rem 0.55rem !important;
+      }
+
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout {
+        margin: 0.8rem 0 !important;
+        padding: 0.6rem 0.8rem !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #475569 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout-title {
+        color: #0f172a !important;
+        font-weight: 700 !important;
+      }
+
+      hr.divider {
+        border: 0 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        margin: 1.2rem 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>☕ Modern Java Guide</h2>
+      <p>Java 9 to 21 LTS Masterclass</p>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#table-of-contents">📑 Table of Contents</a></li>
+      <li><a href="#day-01-clean-architecture-ddd">Day 01: Modern Java Idioms in LLD (Records, Sealed Types &amp; Rich Value Objects)</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="top-controls">
+      <button class="btn" onclick="toggleTheme()">🌓 Toggle Theme</button>
+      <button class="btn" onclick="window.print()">🖨️ Print Book</button>
+    </div>
+
+    <section id="table-of-contents" class="chapter-container">
+      <h1 id="staff-java-low-level-design-machine-coding" class="chapter-title">Staff+ Java Low-Level Design &amp; Machine Coding</h1>
+<h2 id="master-syllabus-curriculum-roadmap">📑 Master Syllabus &amp; Curriculum Roadmap</h2>
+<div class="callout callout-info"><div class="callout-header"><strong>Note</strong></div><div class="callout-body"><strong>Tag:</strong> <code>JAVA LLD</code> <strong>Calibration:</strong> Staff / Principal Engineer (13+ YoE Bar) <strong>Philosophy:</strong> Domain-Driven Design (DDD), Concurrency, JMM, Lock-Free Primitives, and Production Machine Coding</div></div>
+<hr class="divider" />
+<h3 id="week-1-clean-architecture-domain-driven-design-modern-java-patterns">Week 1: Clean Architecture, Domain-Driven Design &amp; Modern Java Patterns</h3>
+<ul>
+<li>[x] <strong>Day 01</strong>: Modern Java Idioms in LLD (Records as Value Objects, Sealed Types as Algebraic Data Types, Pattern Matching)</li>
+<li>[x] <strong>Day 02</strong>: Domain-Driven Design (DDD) &amp; Rich Aggregate Roots (Invariants, Rich vs Anemic Domain Models, Repository vs DAO)</li>
+<li>[x] <strong>Day 03</strong>: Hexagonal Architecture &amp; Ports-and-Adapters (SOLID Violations at Scale, Notification Gateway Machine Coding)</li>
+<li>[ ] <strong>Day 04</strong>: High-Throughput Creational Patterns (Object Pooling, ThreadLocal Hazards, Immutable Builders)</li>
+<li>[ ] <strong>Day 05</strong>: Structural Patterns &amp; Adapter Design (Decorator Pipeline, Dynamic Proxy, Facade Boundaries)</li>
+</ul>
+<h3 id="week-2-advanced-java-concurrency-jmm-lock-free-data-structures">Week 2: Advanced Java Concurrency, JMM &amp; Lock-Free Data Structures</h3>
+<ul>
+<li>[ ] <strong>Day 06</strong>: Java Memory Model (JMM), Happens-Before &amp; Volatile Semantics (Cache Coherence, False Sharing)</li>
+<li>[ ] <strong>Day 07</strong>: Lock Striping, StampedLock &amp; ReadWriteLock Performance (High-Contention In-Memory Cache)</li>
+<li>[ ] <strong>Day 08</strong>: Lock-Free Concurrency &amp; CAS Primitives (Disruptor Pattern, Ring Buffer Architecture)</li>
+<li>[ ] <strong>Day 09</strong>: Thread Pools &amp; Backpressure Tuning (ForkJoinPool, ThreadPoolExecutor Rejection Policies)</li>
+</ul>
+<h3 id="week-3-4-classic-enterprise-machine-coding-staff-bar">Week 3 &amp; 4: Classic Enterprise Machine Coding (Staff Bar)</h3>
+<ul>
+<li>[ ] <strong>Day 10</strong>: Rate Limiter &amp; Token Bucket Engine (Sliding Window Counter, Redis &amp; In-Memory Hybrid)</li>
+<li>[ ] <strong>Day 11</strong>: Distributed In-Memory Key-Value Store with TTL &amp; Eviction Policies (LRU, LFU, ARC)</li>
+<li>[ ] <strong>Day 12</strong>: Multi-Threaded Ride-Sharing Dispatcher Engine (Uber / Lyft Matching &amp; Geospatial Index)</li>
+<li>[ ] <strong>Day 13</strong>: High-Frequency Order Matching Engine (LOB - Limit Order Book with Lock-Free Queues)</li>
+</ul>
+    </section>
+
+    <section id="day-01-clean-architecture-ddd" class="chapter-container">
+<h1 id="day-01-modern-java-idioms-in-lld-records-sealed-types-rich-value-objects" class="chapter-title">Day 01: Modern Java Idioms in LLD (Records, Sealed Types &amp; Rich Value Objects)</h1>
+<hr class="divider" />
+<h2 id="1-the-architectural-why-eliminating-primitive-obsession-anemic-models">⏳ 1. The Architectural &quot;Why&quot;: Eliminating Primitive Obsession &amp; Anemic Models</h2>
+<p>In enterprise codebases maintained by dozens of teams, two pervasive design anti-patterns cause 70% of production domain bugs:</p>
+<ol>
+<li><strong>Primitive Obsession</strong>: Passing raw <code>String</code>, <code>BigDecimal</code>, and <code>Long</code> primitives representing critical business concepts (e.g. <code>String userId</code>, <code>BigDecimal amount</code>, <code>String currency</code>). When arguments are transposed in method calls (<code>processPayment(accountId, userId)</code> vs <code>processPayment(userId, accountId)</code>), the compiler cannot protect you.</li>
+<li><strong>Anemic Domain Models</strong>: Treating entities as dumb bags of getters and setters. Business validation rules leak across dozens of controller and service classes, making it impossible to enforce domain invariants.</li>
+</ol>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+-----------------------------------------------------------------------------------+
+|                        MODERN JAVA DOMAIN-DRIVEN MODELING                         |
++-----------------------------------------------------------------------------------+
+|                                                                                   |
+|  [Primitive Obsession (Old)]               [Rich Typed Domain Value Objects]      |
+|                                                                                   |
+|  BigDecimal amount = 100.0;       ──►      public record Money(                   |
+|  String currency = &quot;USD&quot;;                      BigDecimal amount, Currency curr   |
+|                                            ) { compact constructor invariant }    |
+|                                                                                   |
+|  String status = &quot;PENDING&quot;;       ──►      public sealed interface PaymentStatus  |
+|                                                permits Pending, Settled, Failed   |
+|                                                                                   |
++-----------------------------------------------------------------------------------+</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-core-implementation-immutable-value-objects-sealed-state-machine">🛠️ 2. Core Implementation: Immutable Value Objects &amp; Sealed State Machine</h2>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA LLD</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.lld.domain;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> java.math.<span class="tok-type">BigDecimal</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">Currency</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">Objects</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-comment">// 1. Immutable Value Object with Self-Enforcing Invariants</span></span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">record</span> <span class="tok-type">Money</span>(<span class="tok-type">BigDecimal</span> amount, <span class="tok-type">Currency</span> currency) {</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Money</span> {</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        <span class="tok-type">Objects</span>.<span class="tok-method">requireNonNull</span>(amount, <span class="tok-string">&quot;Amount cannot be null&quot;</span>);</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">        <span class="tok-type">Objects</span>.<span class="tok-method">requireNonNull</span>(currency, <span class="tok-string">&quot;Currency cannot be null&quot;</span>);</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">        <span class="tok-keyword">if</span> (amount.<span class="tok-method">scale</span>() &gt; currency.<span class="tok-method">getDefaultFractionDigits</span>()) {</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">            <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">IllegalArgumentException</span>(<span class="tok-string">&quot;Scale exceeds currency fractional digits: &quot;</span> + currency.<span class="tok-method">getCurrencyCode</span>());</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Money</span> <span class="tok-method">add</span>(<span class="tok-type">Money</span> other) {</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        <span class="tok-keyword">if</span> (!<span class="tok-keyword">this</span>.currency.<span class="tok-method">equals</span>(other.currency)) {</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">            <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">IllegalArgumentException</span>(<span class="tok-string">&quot;Currency mismatch: &quot;</span> + <span class="tok-keyword">this</span>.currency + <span class="tok-string">&quot; vs &quot;</span> + other.currency);</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">        <span class="tok-keyword">return</span> <span class="tok-keyword">new</span> <span class="tok-type">Money</span>(<span class="tok-keyword">this</span>.amount.<span class="tok-method">add</span>(other.amount), <span class="tok-keyword">this</span>.currency);</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="algebraic-domain-state-hierarchy-with-sealed-interfaces">Algebraic Domain State Hierarchy with Sealed Interfaces</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA LLD</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.lld.domain;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> java.time.<span class="tok-type">Instant</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">sealed</span> <span class="tok-keyword">interface</span> <span class="tok-type">PaymentStatus</span> <span class="tok-keyword">permits</span> </span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Initiated</span>, </span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Authorized</span>, </span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Captured</span>, </span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">        <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Declined</span> {</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    <span class="tok-keyword">record</span> <span class="tok-type">Initiated</span>(<span class="tok-type">Instant</span> timestamp) <span class="tok-keyword">implements</span> <span class="tok-type">PaymentStatus</span> {}</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">record</span> <span class="tok-type">Authorized</span>(<span class="tok-type">String</span> authCode, <span class="tok-type">Instant</span> timestamp) <span class="tok-keyword">implements</span> <span class="tok-type">PaymentStatus</span> {}</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    <span class="tok-keyword">record</span> <span class="tok-type">Captured</span>(<span class="tok-type">String</span> transactionRef, <span class="tok-type">Money</span> amountCaptured, <span class="tok-type">Instant</span> timestamp) <span class="tok-keyword">implements</span> <span class="tok-type">PaymentStatus</span> {}</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">record</span> <span class="tok-type">Declined</span>(<span class="tok-type">String</span> reasonCode, <span class="tok-type">String</span> failureMessage, <span class="tok-type">Instant</span> timestamp) <span class="tok-keyword">implements</span> <span class="tok-type">PaymentStatus</span> {}</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="3-production-anti-pattern-anemic-setters-null-invariant-collapse">💥 3. Production Anti-Pattern: Anemic Setters &amp; Null Invariant Collapse</h2>
+<h3 id="the-anti-pattern-broken-code">🔴 The Anti-Pattern (Broken Code)</h3>
+<p>Dumb POJOs with public setters permit partial or invalid business state:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA LLD</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ❌ BROKEN: Anemic domain model with exposed setters</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">Order</span> {</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-type">String</span> id;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-type">BigDecimal</span> totalAmount;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-type">String</span> currency;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-type">String</span> status; <span class="tok-comment">// Raw mutable string!</span></span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    <span class="tok-comment">// Exposed setters allow outside code to corrupt business invariants</span></span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">setStatus</span>(<span class="tok-type">String</span> status) { <span class="tok-keyword">this</span>.status = status; }</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">setTotalAmount</span>(<span class="tok-type">BigDecimal</span> totalAmount) { <span class="tok-keyword">this</span>.totalAmount = totalAmount; }</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="the-disaster-silent-financial-inconsistency-in-production">🚨 The Disaster (Silent Financial Inconsistency in Production)</h3>
+<p>A junior developer updates an order amount without verifying if the order was already paid or canceled:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TEXT</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">2026-09-28 11:20:04.102 ERROR [billing-service,,] 8104 --- [exec-12] c.e.l.s.OrderProcessingService : </span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">Critical Financial Audit Mismatch: Order #9021 status is CANCELLED but totalAmount was mutated from $0.00 to $4,500.00!</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">Warehouse dispatched goods for cancelled unpaid order! Ledger discrepancy detected.</span></div></code></pre>
+</div>
+<ul>
+<li><strong>Failure Analysis</strong>: Because the <code>Order</code> class exposed <code>setStatus()</code> and <code>setTotalAmount()</code>, external application services bypassed the state machine. Goods were shipped because another background service read the non-zero amount.</li>
+</ul>
+<h3 id="the-production-remedy-the-fixed-code-rationale">🟢 The Production Remedy (The Fixed Code &amp; Rationale)</h3>
+<p>Enforce the <strong>Aggregate Root Pattern</strong>. Hide all setters, protect state transitions, and enforce exhaustive compile-time pattern matching:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA LLD</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ✅ PRODUCTION FIX: Rich Aggregate Root protecting internal invariants</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.lld.domain;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> java.time.<span class="tok-type">Instant</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">Collections</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">List</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">UUID</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">OrderAggregate</span> {</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">UUID</span> orderId;</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">Money</span> totalAmount;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-type">PaymentStatus</span> status;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">OrderAggregate</span>(<span class="tok-type">UUID</span> orderId, <span class="tok-type">Money</span> totalAmount) {</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">        <span class="tok-keyword">this</span>.orderId = <span class="tok-type">Objects</span>.<span class="tok-method">requireNonNull</span>(orderId);</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">        <span class="tok-keyword">this</span>.totalAmount = <span class="tok-type">Objects</span>.<span class="tok-method">requireNonNull</span>(totalAmount);</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">        <span class="tok-keyword">this</span>.status = <span class="tok-keyword">new</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Initiated</span>(<span class="tok-type">Instant</span>.<span class="tok-method">now</span>());</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">authorize</span>(<span class="tok-type">String</span> authCode) {</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">        <span class="tok-comment">// Enforce state transition invariant: Can only authorize from Initiated state!</span></span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">        <span class="tok-keyword">if</span> (!(<span class="tok-keyword">this</span>.status <span class="tok-keyword">instanceof</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Initiated</span>)) {</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">            <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">IllegalStateException</span>(<span class="tok-string">&quot;Cannot authorize order in status: &quot;</span> + <span class="tok-keyword">this</span>.status.<span class="tok-method">getClass</span>().<span class="tok-method">getSimpleName</span>());</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">        <span class="tok-keyword">this</span>.status = <span class="tok-keyword">new</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Authorized</span>(authCode, <span class="tok-type">Instant</span>.<span class="tok-method">now</span>());</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">capture</span>(<span class="tok-type">String</span> transactionRef) {</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">        <span class="tok-keyword">if</span> (!(<span class="tok-keyword">this</span>.status <span class="tok-keyword">instanceof</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Authorized</span>)) {</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">            <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">IllegalStateException</span>(<span class="tok-string">&quot;Cannot capture un-authorized order!&quot;</span>);</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">        <span class="tok-keyword">this</span>.status = <span class="tok-keyword">new</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Captured</span>(transactionRef, <span class="tok-keyword">this</span>.totalAmount, <span class="tok-type">Instant</span>.<span class="tok-method">now</span>());</span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">PaymentStatus</span> <span class="tok-method">getStatus</span>() { <span class="tok-keyword">return</span> status; }</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">UUID</span> <span class="tok-method">getOrderId</span>() { <span class="tok-keyword">return</span> orderId; }</span></div><div class="code-line"><span class="line-num">38</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="4-senior-calibration-exhaustive-pattern-matching-in-modern-java">🛡️ 4. Senior Calibration: Exhaustive Pattern Matching in Modern Java</h2>
+<p>In Java 21, use pattern matching with <code>switch</code> over the sealed hierarchy:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA LLD</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">generateAuditSummary</span>(<span class="tok-type">PaymentStatus</span> status) {</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">    <span class="tok-keyword">return</span> <span class="tok-keyword">switch</span> (status) {</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">        <span class="tok-keyword">case</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Initiated</span> init <span class="tok-operator">-&gt;</span> <span class="tok-string">&quot;Order initiated at &quot;</span> + init.<span class="tok-method">timestamp</span>();</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">        <span class="tok-keyword">case</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Authorized</span> auth <span class="tok-operator">-&gt;</span> <span class="tok-string">&quot;Order authorized with code &quot;</span> + auth.<span class="tok-method">authCode</span>();</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">        <span class="tok-keyword">case</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Captured</span> cap <span class="tok-operator">-&gt;</span> <span class="tok-string">&quot;Captured &quot;</span> + cap.<span class="tok-method">amountCaptured</span>().<span class="tok-method">amount</span>() + <span class="tok-string">&quot; ref: &quot;</span> + cap.<span class="tok-method">transactionRef</span>();</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        <span class="tok-keyword">case</span> <span class="tok-type">PaymentStatus</span>.<span class="tok-type">Declined</span> dec <span class="tok-operator">-&gt;</span> <span class="tok-string">&quot;Declined due to: &quot;</span> + dec.<span class="tok-method">failureMessage</span>();</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        <span class="tok-comment">// Zero &#x27;default&#x27; branch needed! Compiler verifies all sealed permits are covered!</span></span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    };</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">}</span></div></code></pre>
+</div>
+</section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    function copyCode(btn) {
+      const wrapper = btn.closest('.code-block-wrapper');
+      const lineContents = wrapper.querySelectorAll('.line-content');
+      let text = '';
+      if (lineContents.length > 0) {
+        text = Array.from(lineContents).map(el => el.innerText).join('\n');
+      } else {
+        const plain = wrapper.querySelector('.code-plain');
+        text = plain ? plain.innerText : wrapper.querySelector('pre code').innerText;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        const label = btn.querySelector('.copy-label');
+        const origText = label.innerText;
+        label.innerText = 'Copied! ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          label.innerText = origText;
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>

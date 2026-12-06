@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Java (Java 9 to 21) Master Guide: Zero to Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-light: #ffedd5;
+      --accent: #2563eb;
+      
+      /* Real Website Code Block IDE Theme (One Dark Pro / Tokyo Night hybrid) */
+      --code-bg: #111520;
+      --code-header-bg: #181e2e;
+      --code-border: rgba(255, 255, 255, 0.1);
+      --code-text: #e2e8f0;
+      --code-line-num: #475569;
+      --code-line-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #f1f5f9;
+      --inline-code-border: #e2e8f0;
+      --inline-code-text: #c2410c;
+      
+      --callout-info-bg: #eff6ff;
+      --callout-info-border: #3b82f6;
+      --callout-important-bg: #faf5ff;
+      --callout-important-border: #a855f7;
+      --callout-warning-bg: #fffbeb;
+      --callout-warning-border: #f59e0b;
+      --callout-tip-bg: #f0fdf4;
+      --callout-tip-border: #22c55e;
+      
+      --sidebar-w: 320px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0a0d14;
+      --bg-card: #10141e;
+      --bg-sidebar: #0e121b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --border: #1e2638;
+      
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-light: rgba(249, 115, 22, 0.15);
+      --accent: #3b82f6;
+      
+      --code-bg: #0d111a;
+      --code-header-bg: #141a27;
+      --code-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #1a2234;
+      --inline-code-border: #2c3852;
+      --inline-code-text: #fb923c;
+      
+      --callout-info-bg: #172554;
+      --callout-important-bg: #2e1065;
+      --callout-warning-bg: #451a03;
+      --callout-tip-bg: #052e16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sidebar-header p {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-top: 0.25rem;
+    }
+
+    ul.nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    ul.nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    ul.nav-links a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    main.content {
+      flex: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 2.5rem 6rem 2.5rem;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .chapter-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.75rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    h1.chapter-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 2.25rem;
+      margin-bottom: 0.85rem;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 1.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    ul, ol {
+      margin-left: 1.75rem;
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* ==========================================================================
+       REAL CODE WEBSITE STYLING (IDE GRADE)
+       ========================================================================== */
+
+    .code-block-wrapper {
+      margin: 2rem 0;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-block-wrapper:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 6px 14px -2px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1.1rem;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+
+    .code-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mac-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .mac-dot.red    { background-color: #ff5f56; border: 0.5px solid #e0443e; }
+    .mac-dot.yellow { background-color: #ffbd2e; border: 0.5px solid #dea123; }
+    .mac-dot.green  { background-color: #27c93f; border: 0.5px solid #1aab29; }
+
+    .code-lang-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-header-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2) !important;
+      color: #4ade80 !important;
+      border-color: rgba(34, 197, 94, 0.5) !important;
+    }
+
+    /* Pre & Code Surface */
+    pre.code-pre {
+      margin: 0;
+      padding: 1.25rem 0;
+      background: transparent;
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.68;
+      letter-spacing: -0.01em;
+      overflow-x: auto;
+      tab-size: 4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-variant-ligatures: normal;
+      font-feature-settings: "liga" 1, "calt" 1;
+    }
+
+    code.code-body {
+      display: block;
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Line Numbers Gutter */
+    .code-line {
+      display: flex;
+      min-height: 1.68em;
+      transition: background-color 0.15s ease;
+    }
+
+    .code-line:hover {
+      background-color: rgba(255, 255, 255, 0.035);
+    }
+
+    .line-num {
+      width: 3.4rem;
+      min-width: 3.4rem;
+      padding-right: 1.1rem;
+      text-align: right;
+      color: var(--code-line-num);
+      user-select: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-right: 1px solid var(--code-line-border);
+    }
+
+    .line-content {
+      flex: 1;
+      padding-left: 1.1rem;
+      padding-right: 1.5rem;
+      white-space: pre;
+    }
+
+    .code-plain {
+      padding: 0 1.5rem;
+      white-space: pre;
+    }
+
+    /* Sleek Dark Scrollbars */
+    pre.code-pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre.code-pre::-webkit-scrollbar-track {
+      background: var(--code-bg);
+    }
+    pre.code-pre::-webkit-scrollbar-thumb {
+      background: #2b354b;
+      border-radius: 4px;
+    }
+    pre.code-pre::-webkit-scrollbar-thumb:hover {
+      background: #3e4c6b;
+    }
+
+    /* ==========================================================================
+       SYNTAX TOKENS (One Dark Pro / JetBrains Modern Highlighting)
+       ========================================================================== */
+    .tok-keyword    { color: #c678dd; font-weight: 600; } /* class, public, new, var, try, catch */
+    .tok-type       { color: #e5c07b; font-weight: 600; } /* VirtualThread, Thread, String, Long */
+    .tok-method     { color: #61afef; }                   /* ofVirtual, start, join, println */
+    .tok-string     { color: #98c379; }                   /* "Hello World" */
+    .tok-number     { color: #d19a66; }                   /* 10_000, 200, 40 */
+    .tok-literal    { color: #e06c75; font-weight: 600; } /* true, false, null */
+    .tok-comment    { color: #7f848e; font-style: italic; opacity: 0.9; } /* // comments */
+    .tok-annotation { color: #e5c07b; font-style: italic; } /* @Override */
+    .tok-operator   { color: #56b6c2; }                   /* ->, ::, ==, != */
+    .tok-property   { color: #e06c75; font-weight: 600; } /* JSON keys */
+    .tok-command    { color: #61afef; font-weight: 600; } /* java, javac, rsync */
+    .tok-flag       { color: #d19a66; }                   /* -Djdk..., -Xss */
+    .tok-var        { color: #e06c75; }                   /* $VAR */
+    .tok-prompt     { color: #64748b; user-select: none; }/* $ */
+
+    /* Inline Code (inside prose) */
+    p code, li code, td code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      font-weight: 600;
+      padding: 0.18rem 0.45rem;
+      border-radius: 5px;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      border: 1px solid var(--inline-code-border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid;
+      padding: 1.1rem 1.35rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.5rem 0;
+    }
+
+    .callout-info { background: var(--callout-info-bg); border-color: var(--callout-info-border); }
+    .callout-important { background: var(--callout-important-bg); border-color: var(--callout-important-border); }
+    .callout-warning { background: var(--callout-warning-bg); border-color: var(--callout-warning-border); }
+    .callout-tip { background: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
+
+    .callout-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-sidebar);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    hr.divider {
+      border: 0;
+      height: 1px;
+      background: var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ==========================================================================
+       PUBLICATION-GRADE PRINT STYLESHEET (A4 & Letter Zero-Cutting Optimization)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm 16mm 12mm;
+    }
+
+    @media print {
+      /* 1. Global Reset & Clean Paper Layout */
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 9.5pt !important;
+        line-height: 1.5 !important;
+      }
+
+      aside.sidebar, .top-controls, .copy-btn, .mac-dots {
+        display: none !important;
+      }
+
+      main.content {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 2. Chapters & Headings */
+      .chapter-container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 0 2rem 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      h1.chapter-title {
+        font-size: 17pt !important;
+        color: #000000 !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-bottom: 2px solid #000000 !important;
+        padding-bottom: 0.35rem !important;
+      }
+
+      h2, h3, h4 {
+        color: #0f172a !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      h2 {
+        font-size: 13pt !important;
+        margin-top: 1.4rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding-bottom: 0.2rem !important;
+      }
+      h3 { font-size: 11pt !important; margin-top: 1.1rem !important; }
+
+      a {
+        color: #0f172a !important;
+        text-decoration: underline !important;
+      }
+
+      /* 3. SIMPLE READABLE NO-COLOR PRINT CODE BLOCKS (Zero Cutting) */
+      .code-block-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 4px !important;
+        margin: 0.8rem 0 !important;
+        page-break-inside: auto !important;     /* Multi-page code blocks */
+        break-inside: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;         /* Clean white paper background */
+      }
+
+      .code-header {
+        background: #f1f5f9 !important;         /* Light paper header */
+        color: #0f172a !important;
+        padding: 0.3rem 0.6rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      .code-lang-pill {
+        color: #1e293b !important;
+        background: #e2e8f0 !important;
+        border: 1px solid #94a3b8 !important;
+        font-size: 7pt !important;
+        font-weight: 700 !important;
+        padding: 1px 6px !important;
+        text-transform: uppercase !important;
+      }
+
+      pre.code-pre {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0.5rem 0 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.45 !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;       /* Soft wrap long lines cleanly */
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      code.code-body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+      }
+
+      .code-line {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        min-height: auto !important;
+        page-break-inside: avoid !important;    /* Single lines never sliced across page breaks */
+        break-inside: avoid !important;
+        background: transparent !important;
+      }
+
+      .code-line:hover {
+        background: transparent !important;
+      }
+
+      .line-num {
+        width: 2.2rem !important;
+        min-width: 2.2rem !important;
+        padding-right: 0.5rem !important;
+        font-size: 6.8pt !important;
+        color: #94a3b8 !important;
+        background: #f8fafc !important;
+        border-right: 1px solid #cbd5e1 !important;
+        user-select: none !important;
+      }
+
+      .line-content {
+        flex: 1 !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        color: #0f172a !important;
+      }
+
+      .code-plain {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 0.6rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        font-size: 7.2pt !important;
+        line-height: 1.35 !important;
+      }
+
+      /* RESET SYNTAX HIGHLIGHTING TO SIMPLE READABLE BOOK PRINT FORMAT (NO NEON COLORS) */
+      .syn-kw {
+        color: #000000 !important;
+        font-weight: 700 !important;           /* Bold keywords (public, class, if, return) */
+      }
+
+      .syn-type {
+        color: #0f172a !important;
+        font-weight: 600 !important;           /* Semi-bold types (String, List, Thread) */
+      }
+
+      .syn-fn {
+        color: #000000 !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-str {
+        color: #1e293b !important;             /* Crisp charcoal strings */
+        font-style: normal !important;
+      }
+
+      .syn-com {
+        color: #64748b !important;             /* Muted italic slate for comments */
+        font-style: italic !important;
+      }
+
+      .syn-ann {
+        color: #334155 !important;             /* Crisp charcoal annotations */
+        font-style: italic !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-num, .syn-lit {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-op {
+        color: #1e293b !important;
+      }
+
+      /* 4. Tables & Callouts for Simple Readable Paper */
+      .table-container {
+        overflow: visible !important;
+        margin: 1rem 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        background: #ffffff !important;
+      }
+
+      table {
+        font-size: 8pt !important;
+        width: 100% !important;
+        page-break-inside: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #94a3b8 !important;
+      }
+
+      td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #1e293b !important;
+      }
+
+      th, td {
+        padding: 0.35rem 0.55rem !important;
+      }
+
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout {
+        margin: 0.8rem 0 !important;
+        padding: 0.6rem 0.8rem !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #475569 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout-title {
+        color: #0f172a !important;
+        font-weight: 700 !important;
+      }
+
+      hr.divider {
+        border: 0 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        margin: 1.2rem 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>☕ Modern Java Guide</h2>
+      <p>Java 9 to 21 LTS Masterclass</p>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#table-of-contents">📑 Table of Contents</a></li>
+      <li><a href="#day-01-centralized-configuration">Day 01: Centralized Configuration Engine (Spring Cloud Config &amp; Dynamic Refresh)</a></li><li><a href="#day-02-service-discovery-health-probes">Day 02: Service Discovery &amp; Health Probes (Eureka, Consul &amp; Actuator Probes)</a></li><li><a href="#day-03-enterprise-api-gateway">Day 03: Enterprise API Gateway (Reactive Routing, JWT Security &amp; Rate Limiting)</a></li><li><a href="#day-04-event-bus-kafka">Day 04: The Enterprise Event Bus (Kafka &amp; Spring Cloud Stream)</a></li><li><a href="#day-05-apache-camel-eip-mastery">Day 05: Apache Camel 4 EIP Mastery (Enterprise Integration Patterns)</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="top-controls">
+      <button class="btn" onclick="toggleTheme()">🌓 Toggle Theme</button>
+      <button class="btn" onclick="window.print()">🖨️ Print Book</button>
+    </div>
+
+    <section id="table-of-contents" class="chapter-container">
+      <h1 id="spring-boot-3-java-17-21-microservices-eip-mastery" class="chapter-title">Spring Boot 3 &amp; Java 17/21 Microservices &amp; EIP Mastery</h1>
+<h2 id="master-syllabus-curriculum-roadmap">📑 Master Syllabus &amp; Curriculum Roadmap</h2>
+<div class="callout callout-info"><div class="callout-header"><strong>Note</strong></div><div class="callout-body"><strong>Baseline Stack:</strong> Java 17/21 LTS, Spring Boot 3.x, Spring Cloud 2023.x, Apache Kafka, Apache Camel 4, Resilience4j, Docker, Kubernetes <strong>Calibration:</strong> Staff / Principal Level (13+ YoE) <strong>Philosophy:</strong> Production Reality, Failure Blast Radius &amp; Zero-Cost Abstraction</div></div>
+<hr class="divider" />
+<h3 id="phase-1-microservice-backbone-infrastructure-days-1-4">Phase 1: Microservice Backbone &amp; Infrastructure (Days 1–4)</h3>
+<ul>
+<li>[x] <strong>Day 01</strong>: Centralized Configuration Engine (<code>Spring Cloud Config</code>, <code>@RefreshScope</code>, Vault Secret Encryption)</li>
+<li>[x] <strong>Day 02</strong>: Service Discovery &amp; Health Probes (<code>Eureka</code>, <code>Consul</code>, Actuator Liveness/Readiness, Zombie Node Elimination)</li>
+<li>[x] <strong>Day 03</strong>: Enterprise API Gateway (Reactive Non-Blocking Routing, JWT Auth Filter, Redis Rate Limiting)</li>
+<li>[x] <strong>Day 04</strong>: Event-Driven Backbone with Apache Kafka (<code>Spring Cloud Stream</code>, Rebalance Storms, Dead Letter Queues, Record Payloads)</li>
+</ul>
+<h3 id="phase-2-enterprise-integration-patterns-resilient-routing-days-5-7">Phase 2: Enterprise Integration Patterns &amp; Resilient Routing (Days 5–7)</h3>
+<ul>
+<li>[x] <strong>Day 05</strong>: Apache Camel 4 EIP Mastery (Content-Based Router, Splitter/Aggregator, Wire Tap, Idempotent Consumer, Saga)</li>
+<li>[ ] <strong>Day 06</strong>: End-to-End Distributed Observability (<code>Micrometer Tracing</code>, <code>OpenTelemetry</code>, <code>Grafana Tempo</code>, Logback Trace Propagation)</li>
+<li>[ ] <strong>Day 07</strong>: Fault Tolerance &amp; Chaos Hardening (<code>Resilience4j</code> Circuit Breakers, Bulkheads, Retry Storms, Fallbacks)</li>
+</ul>
+<h3 id="phase-3-distributed-data-transactions-kubernetes-deployment-days-8-10">Phase 3: Distributed Data, Transactions &amp; Kubernetes Deployment (Days 8–10)</h3>
+<ul>
+<li>[ ] <strong>Day 08</strong>: Distributed Transactions &amp; Sagas (Choreographed vs Orchestrated Sagas, Outbox Pattern with Debezium CDC)</li>
+<li>[ ] <strong>Day 09</strong>: Data Consistency &amp; Cache Stratification (Redis Multi-Tier Caching, Cache Stampede Defense, CQRS)</li>
+<li>[ ] <strong>Day 10</strong>: Production Kubernetes Architecture (Zero-Downtime Rolling Deployments, Graceful Shutdown, Resource Limits)</li>
+</ul>
+    </section>
+
+    <section id="day-01-centralized-configuration" class="chapter-container">
+<h1 id="day-01-centralized-configuration-engine-spring-cloud-config-dynamic-refresh" class="chapter-title">Day 01: Centralized Configuration Engine (Spring Cloud Config &amp; Dynamic Refresh)</h1>
+<hr class="divider" />
+<h2 id="1-the-architectural-why-configuration-in-distributed-systems">⏳ 1. The Architectural &quot;Why&quot;: Configuration in Distributed Systems</h2>
+<p>In monolithic deployments, application properties are bundled inside an executable fat JAR or war (<code>application.properties</code> or <code>application.yml</code>). When you run 50 distinct microservices across 300 container instances in Kubernetes, this approach breaks down disastrously:</p>
+<ol>
+<li><strong>Re-deployment Hell</strong>: Changing a single database pool timeout or logging level requires rebuilding, repackaging, and rolling out all container pods.</li>
+<li><strong>Configuration Drift</strong>: Node 1 starts with <code>max-pool=10</code>, while Node 2 (spawned during an auto-scaling event 2 weeks later) starts with <code>max-pool=25</code> because environment variables drifted.</li>
+<li><strong>Secret Leakage</strong>: Committing credentials into distributed repositories introduces immediate enterprise security liabilities.</li>
+</ol>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+-----------------------------------------------------------------------------------+
+|                     CENTRALIZED CONFIGURATION ENGINE ARCHITECTURE                 |
++-----------------------------------------------------------------------------------+
+|                                                                                   |
+|   +-----------------------+              +------------------------------------+   |
+|   |  Git / Vault Storage  | &lt;---------&gt;  |   Spring Cloud Config Server       |   |
+|   | (Encrypted Properties)|              |  (:8888 - Stateless HA Cluster)    |   |
+|   +-----------------------+              +------------------------------------+   |
+|                                                            ▲                      |
+|                                  HTTP / HTTPS (TLS 1.3)   │ Pulls configs on boot |
+|                                                            ▼                      |
+|                     +-----------------------------------------------+             |
+|                     |              Microservice Pods                |             |
+|                     |  (:8081 Order, :8082 Payment, :8083 Inventory)|             |
+|                     |        @RefreshScope + Actuator /refresh       |             |
+|                     +-----------------------------------------------+             |
++-----------------------------------------------------------------------------------+</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-core-implementation-config-server-client">🛠️ 2. Core Implementation: Config Server &amp; Client</h2>
+<h3 id="config-server-setup-pom-xml-bootstrap-yml">Config Server Setup (<code>pom.xml</code> &amp; <code>bootstrap.yml</code>)</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># Config Server: application.yml</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">server:</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  port: 8888</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">spring:</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">  application:</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    name: config-server</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">  cloud:</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    config:</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">      server:</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        git:</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">          uri: https://github.com/enterprise/central-config-repo</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">          clone-on-start: true</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">          search-paths: &#x27;{application}&#x27;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">          default-label: main</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">        encrypt:</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">          enabled: true</span></div></code></pre>
+</div>
+<h3 id="config-client-setup-with-refreshscope">Config Client Setup with <code>@RefreshScope</code></h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.order.config;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.boot.context.properties.<span class="tok-type">ConfigurationProperties</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.cloud.context.config.annotation.<span class="tok-type">RefreshScope</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Configuration</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-annotation">@Configuration</span></span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-annotation">@ConfigurationProperties</span>(prefix = <span class="tok-string">&quot;order.processing&quot;</span>)</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-annotation">@RefreshScope</span></span></div><div class="code-line"><span class="line-num">10</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">OrderProcessingProperties</span> {</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">int</span> batchSize = <span class="tok-number">100</span>;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">long</span> connectionTimeoutMs = <span class="tok-number">5000</span>;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">boolean</span> fraudCheckEnabled = <span class="tok-literal">true</span>;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    <span class="tok-comment">// Standard Getters and Setters</span></span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">int</span> <span class="tok-method">getBatchSize</span>() { <span class="tok-keyword">return</span> batchSize; }</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">setBatchSize</span>(<span class="tok-keyword">int</span> batchSize) { <span class="tok-keyword">this</span>.batchSize = batchSize; }</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">long</span> <span class="tok-method">getConnectionTimeoutMs</span>() { <span class="tok-keyword">return</span> connectionTimeoutMs; }</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">setConnectionTimeoutMs</span>(<span class="tok-keyword">long</span> connectionTimeoutMs) { <span class="tok-keyword">this</span>.connectionTimeoutMs = connectionTimeoutMs; }</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">boolean</span> <span class="tok-method">isFraudCheckEnabled</span>() { <span class="tok-keyword">return</span> fraudCheckEnabled; }</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">setFraudCheckEnabled</span>(<span class="tok-keyword">boolean</span> fraudCheckEnabled) { <span class="tok-keyword">this</span>.fraudCheckEnabled = fraudCheckEnabled; }</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="3-production-anti-pattern-stale-configuration-silent-memory-leaks">💥 3. Production Anti-Pattern: Stale Configuration &amp; Silent Memory Leaks</h2>
+<h3 id="the-anti-pattern-broken-code">🔴 The Anti-Pattern (Broken Code)</h3>
+<p>Developers frequently inject config properties via <code>@Value</code> directly into non-refreshable Spring beans, or hold onto stale instances across config refreshes:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ❌ BROKEN: Client caches configuration in constructor field across @RefreshScope</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-annotation">@Service</span></span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">PaymentGatewayClient</span> {</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">String</span> endpointUrl;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">RestClient</span> restClient;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">PaymentGatewayClient</span>(<span class="tok-annotation">@Value</span>(<span class="tok-string">&quot;${payment.gateway.url}&quot;</span>) <span class="tok-type">String</span> endpointUrl) {</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">        <span class="tok-keyword">this</span>.endpointUrl = endpointUrl; <span class="tok-comment">// Stored permanently in memory!</span></span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        <span class="tok-keyword">this</span>.restClient = <span class="tok-type">RestClient</span>.<span class="tok-method">builder</span>().<span class="tok-method">baseUrl</span>(endpointUrl).<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">submitCharge</span>(<span class="tok-type">ChargeRequest</span> req) {</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">        <span class="tok-keyword">return</span> restClient.<span class="tok-method">post</span>().<span class="tok-method">uri</span>(<span class="tok-string">&quot;/charges&quot;</span>).<span class="tok-method">body</span>(req).<span class="tok-method">retrieve</span>().<span class="tok-method">body</span>(<span class="tok-type">String</span>.<span class="tok-keyword">class</span>);</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="the-disaster-runtime-breakdown">🚨 The Disaster (Runtime Breakdown)</h3>
+<p>When operations triggers a dynamic config reload via <code>POST /actuator/refresh</code> or Spring Cloud Bus:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TEXT</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">2026-09-28 14:22:01.309 INFO [order-service,,] 4102 --- [nio-8080-exec-4] o.s.c.e.event.RefreshEventListener : Refresh keys changed: [payment.gateway.url]</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">2026-09-28 14:22:02.112 ERROR [order-service,,] 4102 --- [nio-8080-exec-7] c.e.o.PaymentGatewayClient : ConnectException: Failed to connect to legacy-gateway.internal:8443</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">org.springframework.web.client.ResourceAccessException: I/O error on POST request for &quot;https://legacy-gateway.internal:8443/charges&quot;: Connection refused</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    at org.springframework.web.client.RestClient.execute(RestClient.java:312)</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    at com.enterprise.order.PaymentGatewayClient.submitCharge(PaymentGatewayClient.java:18)</span></div></code></pre>
+</div>
+<ul>
+<li><strong>Failure Analysis</strong>: The <code>@RefreshScope</code> destroyed the configuration bean, but the dependent <code>PaymentGatewayClient</code> was a standard singleton. It held onto the stale <code>legacy-gateway</code> URL and socket connections indefinitely. The microservice kept failing production payment requests until manual pod restart.</li>
+</ul>
+<h3 id="the-production-remedy-the-fixed-code-rationale">🟢 The Production Remedy (The Fixed Code &amp; Rationale)</h3>
+<p>Use a <code>@RefreshScope</code> proxy or inject the refreshed configuration properties bean dynamically so that every request reads from the current active configuration state:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ✅ PRODUCTION FIX: Dynamic configuration resolution via scoped properties</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.order.service;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> com.enterprise.order.config.<span class="tok-type">PaymentGatewayProperties</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Service</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.web.client.<span class="tok-type">RestClient</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-annotation">@Service</span></span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">PaymentGatewayClient</span> {</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">PaymentGatewayProperties</span> properties;</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">RestClient</span>.<span class="tok-type">Builder</span> clientBuilder;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">PaymentGatewayClient</span>(<span class="tok-type">PaymentGatewayProperties</span> properties, <span class="tok-type">RestClient</span>.<span class="tok-type">Builder</span> clientBuilder) {</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        <span class="tok-keyword">this</span>.properties = properties;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">        <span class="tok-keyword">this</span>.clientBuilder = clientBuilder;</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">String</span> <span class="tok-method">submitCharge</span>(<span class="tok-type">ChargeRequest</span> req) {</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">        <span class="tok-comment">// Reads live URL dynamically on every invocation</span></span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">        <span class="tok-type">String</span> activeUrl = properties.<span class="tok-method">getUrl</span>();</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">        <span class="tok-keyword">return</span> clientBuilder.<span class="tok-method">baseUrl</span>(activeUrl).<span class="tok-method">build</span>()</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">                .<span class="tok-method">post</span>()</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">                .<span class="tok-method">uri</span>(<span class="tok-string">&quot;/charges&quot;</span>)</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">                .<span class="tok-method">body</span>(req)</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">                .<span class="tok-method">retrieve</span>()</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">                .<span class="tok-method">body</span>(<span class="tok-type">String</span>.<span class="tok-keyword">class</span>);</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="4-senior-calibration-failure-blast-radius-isolation">🛡️ 4. Senior Calibration: Failure Blast Radius Isolation</h2>
+<ol>
+<li><strong>Config Server Single Point of Failure (SPOF)</strong>:</li>
+</ol>
+<ul>
+<li>What happens if the Config Server crashes or its Git repository is unreachable when a microservice boots?</li>
+<li><strong>Production Standard</strong>: Configure <code>spring.cloud.config.fail-fast=true</code> along with Spring Retry (<code>spring-retry</code> and <code>spring-boot-starter-aop</code>). If the server cannot fetch initial config, it must crash immediately (fail fast) rather than boot with dangerous default parameters.</li>
+</ul>
+<ol>
+<li><strong>Local Caching &amp; Offline Resilience</strong>:</li>
+</ol>
+<ul>
+<li>In Kubernetes, maintain a fallback <code>ConfigMap</code> or local snapshot cache to allow degraded pod initialization during central cluster partition.</li>
+</ul>
+</section><section id="day-02-service-discovery-health-probes" class="chapter-container">
+<h1 id="day-02-service-discovery-health-probes-eureka-consul-actuator-probes" class="chapter-title">Day 02: Service Discovery &amp; Health Probes (Eureka, Consul &amp; Actuator Probes)</h1>
+<hr class="divider" />
+<h2 id="1-the-architectural-why-ephemeral-cloud-networking">⏳ 1. The Architectural &quot;Why&quot;: Ephemeral Cloud Networking</h2>
+<p>In containerized cloud platforms (Kubernetes, AWS ECS), microservice pods are <strong>ephemeral</strong>:</p>
+<ul>
+<li>Pods are constantly rescheduled, scaled up/down, or terminated due to node rebalances.</li>
+<li>Static IP addresses do not exist; an instance IP assigned at 09:00 AM may belong to a completely different microservice by 09:15 AM.</li>
+</ul>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+-----------------------------------------------------------------------------------+
+|                        DYNAMIC SERVICE DISCOVERY TOPOLOGY                         |
++-----------------------------------------------------------------------------------+
+|                                                                                   |
+|                               +--------------------------+                        |
+|                               |     Service Registry     |                        |
+|                               |   (Eureka / Consul / K8s)|                        |
+|                               +--------------------------+                        |
+|                                    ▲                ▲                             |
+|              1. Register &amp; Heartbeat│                │3. Query instance endpoints  |
+|                                    │                │                             |
+|               +--------------------+                +-------------------+         |
+|               |                                                         |         |
+|   +--------------------------+                          +-----------------------+ |
+|   |   Inventory Service Pod  | &lt;======================= |   Order Service Pod   | |
+|   |  (:8082 - IP: 10.244.1.8)|   4. Direct HTTP/gRPC    |  (Load-balanced call) | |
+|   +--------------------------+                          +-----------------------+ |
+|                                                                                   |
++-----------------------------------------------------------------------------------+</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-core-implementation-actuator-liveness-readiness-probes">🛠️ 2. Core Implementation: Actuator Liveness &amp; Readiness Probes</h2>
+<p>In Spring Boot 3, health probes are natively partitioned into <strong>Liveness</strong> and <strong>Readiness</strong> states:</p>
+<ul>
+<li><strong>Liveness Probe</strong>: Is the JVM process in an unrecoverable deadlocked state? (If <code>DOWN</code>, Kubernetes restarts the container).</li>
+<li><strong>Readiness Probe</strong>: Is the microservice ready to receive user traffic? (If <code>OUT_OF_SERVICE</code>, the load balancer stops routing traffic, but keeps the pod alive).</li>
+</ul>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># application.yml</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">management:</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  endpoints:</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    web:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">      exposure:</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        include: &quot;health,info,prometheus&quot;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">  endpoint:</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    health:</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">      probes:</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        enabled: true</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">      show-details: always</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">      group:</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">        readiness:</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">          include: &quot;readinessState,db,diskSpace&quot;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        liveness:</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">          include: &quot;livenessState&quot;</span></div></code></pre>
+</div>
+<h3 id="custom-enterprise-health-indicator">Custom Enterprise Health Indicator</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.inventory.health;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.boot.actuate.health.<span class="tok-type">Health</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.boot.actuate.health.<span class="tok-type">HealthIndicator</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> java.net.<span class="tok-type">InetSocketAddress</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-keyword">import</span> java.net.<span class="tok-type">Socket</span>;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">11</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">WarehouseBackingSocketHealthIndicator</span> <span class="tok-keyword">implements</span> <span class="tok-type">HealthIndicator</span> {</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">static</span> <span class="tok-keyword">final</span> <span class="tok-type">String</span> <span class="tok-type">WAREHOUSE_HOST</span> = <span class="tok-string">&quot;warehouse.internal&quot;</span>;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">static</span> <span class="tok-keyword">final</span> <span class="tok-keyword">int</span> <span class="tok-type">WAREHOUSE_PORT</span> = <span class="tok-number">9000</span>;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Health</span> <span class="tok-method">health</span>() {</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">        <span class="tok-keyword">try</span> (<span class="tok-type">Socket</span> socket = <span class="tok-keyword">new</span> <span class="tok-type">Socket</span>()) {</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">            socket.<span class="tok-method">connect</span>(<span class="tok-keyword">new</span> <span class="tok-type">InetSocketAddress</span>(<span class="tok-type">WAREHOUSE_HOST</span>, <span class="tok-type">WAREHOUSE_PORT</span>), <span class="tok-number">1500</span>);</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">            <span class="tok-keyword">return</span> <span class="tok-type">Health</span>.<span class="tok-method">up</span>()</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">                    .<span class="tok-method">withDetail</span>(<span class="tok-string">&quot;warehouse-host&quot;</span>, <span class="tok-type">WAREHOUSE_HOST</span>)</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">                    .<span class="tok-method">withDetail</span>(<span class="tok-string">&quot;latency-ms&quot;</span>, <span class="tok-number">12</span>)</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">                    .<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">        } <span class="tok-keyword">catch</span> (<span class="tok-type">Exception</span> ex) {</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">            <span class="tok-keyword">return</span> <span class="tok-type">Health</span>.<span class="tok-method">outOfService</span>()</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">                    .<span class="tok-method">withDetail</span>(<span class="tok-string">&quot;warehouse-host&quot;</span>, <span class="tok-type">WAREHOUSE_HOST</span>)</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">                    .<span class="tok-method">withException</span>(ex)</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">                    .<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="3-production-anti-pattern-the-self-inflicted-crash-loop-readiness-vs-liveness-inversion">💥 3. Production Anti-Pattern: The Self-Inflicted Crash Loop (Readiness vs Liveness Inversion)</h2>
+<h3 id="the-anti-pattern-broken-code">🔴 The Anti-Pattern (Broken Code)</h3>
+<p>A common senior antipattern is including external network dependencies (such as third-party payment gateways, external Kafka brokers, or downstream databases) inside the <strong>Liveness</strong> check instead of the <strong>Readiness</strong> check:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ❌ BROKEN: External downstream failure triggers local container assassination</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">DownstreamPaymentLivenessIndicator</span> <span class="tok-keyword">implements</span> <span class="tok-type">HealthIndicator</span> {</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">RestClient</span> restClient;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">DownstreamPaymentLivenessIndicator</span>(<span class="tok-type">RestClient</span>.<span class="tok-type">Builder</span> builder) {</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        <span class="tok-keyword">this</span>.restClient = builder.<span class="tok-method">baseUrl</span>(<span class="tok-string">&quot;https://payment.partner.com&quot;</span>).<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Health</span> <span class="tok-method">health</span>() {</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">        <span class="tok-comment">// If partner payment is down, this marks LIVENESS as DOWN!</span></span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">        <span class="tok-keyword">try</span> {</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">            restClient.<span class="tok-method">get</span>().<span class="tok-method">uri</span>(<span class="tok-string">&quot;/ping&quot;</span>).<span class="tok-method">retrieve</span>().<span class="tok-method">toBodilessEntity</span>();</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">            <span class="tok-keyword">return</span> <span class="tok-type">Health</span>.<span class="tok-method">up</span>().<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">        } <span class="tok-keyword">catch</span> (<span class="tok-type">Exception</span> e) {</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">            <span class="tok-keyword">return</span> <span class="tok-type">Health</span>.<span class="tok-method">down</span>(e).<span class="tok-method">build</span>(); <span class="tok-comment">// 💣 DISASTER TRIGGER</span></span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="the-disaster-cascading-pod-destruction-loop">🚨 The Disaster (Cascading Pod Destruction Loop)</h3>
+<p>When the partner payment API suffers a transient 10-second blip:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TEXT</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">2026-09-28 15:40:02.104 WARN [order-service,,] 512 --- [scheduling-1] o.s.b.a.h.HealthEndpoint : Health check failed: DOWN</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">Kubernetes Event: Readiness probe failed: HTTP probe failed with statuscode: 503</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">Kubernetes Event: Liveness probe failed: HTTP probe failed with statuscode: 503</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">Container order-service failed liveness probe, will be restarted</span></div></code></pre>
+</div>
+<ul>
+<li><strong>Failure Analysis</strong>: Because the external payment API was placed in the <strong>Liveness</strong> check, Kubernetes interpreted the dependency outage as a <strong>local JVM deadlock</strong>. Kubernetes killed all 40 running Order Service pods simultaneously! As all pods restarted at once, they overwhelmed the Config Server and Database with thundering herd connection bursts, turning a minor third-party hiccup into an enterprise-wide catastrophic crash loop.</li>
+</ul>
+<h3 id="the-production-remedy-the-fixed-code-rationale">🟢 The Production Remedy (The Fixed Code &amp; Rationale)</h3>
+<p>External dependencies must <strong>ONLY</strong> impact <strong>Readiness</strong> (or trigger a degraded fallback circuit breaker). Liveness must reflect <strong>ONLY</strong> local JVM thread state and memory integrity:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ✅ PRODUCTION FIX: Downstream dependency mapped strictly to Readiness</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.order.health;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.boot.actuate.health.<span class="tok-type">Health</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.boot.actuate.health.<span class="tok-type">HealthIndicator</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.web.client.<span class="tok-type">RestClient</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-annotation">@Component</span>(<span class="tok-string">&quot;partnerPaymentReadiness&quot;</span>)</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">PartnerPaymentReadinessIndicator</span> <span class="tok-keyword">implements</span> <span class="tok-type">HealthIndicator</span> {</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">RestClient</span> restClient;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">PartnerPaymentReadinessIndicator</span>(<span class="tok-type">RestClient</span>.<span class="tok-type">Builder</span> builder) {</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        <span class="tok-keyword">this</span>.restClient = builder.<span class="tok-method">baseUrl</span>(<span class="tok-string">&quot;https://payment.partner.com&quot;</span>).<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Health</span> <span class="tok-method">health</span>() {</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">        <span class="tok-keyword">try</span> {</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">            restClient.<span class="tok-method">get</span>().<span class="tok-method">uri</span>(<span class="tok-string">&quot;/ping&quot;</span>).<span class="tok-method">retrieve</span>().<span class="tok-method">toBodilessEntity</span>();</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">            <span class="tok-keyword">return</span> <span class="tok-type">Health</span>.<span class="tok-method">up</span>().<span class="tok-method">withDetail</span>(<span class="tok-string">&quot;partner-status&quot;</span>, <span class="tok-string">&quot;REACHABLE&quot;</span>).<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">        } <span class="tok-keyword">catch</span> (<span class="tok-type">Exception</span> e) {</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">            <span class="tok-comment">// Pod stays alive! Kubernetes merely removes pod from active load balancer ingress.</span></span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">            <span class="tok-keyword">return</span> <span class="tok-type">Health</span>.<span class="tok-method">outOfService</span>()</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">                    .<span class="tok-method">withDetail</span>(<span class="tok-string">&quot;partner-status&quot;</span>, <span class="tok-string">&quot;DEGRADED_WAITING_BACKOFF&quot;</span>)</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">                    .<span class="tok-method">withException</span>(e)</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">                    .<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="4-senior-calibration-zombie-node-elimination-heartbeat-physics">🛡️ 4. Senior Calibration: Zombie Node Elimination &amp; Heartbeat Physics</h2>
+<ol>
+<li><strong>Eureka Eviction Timer Trap</strong>:</li>
+</ol>
+<ul>
+<li>Eureka defaults to a 90-second lease renewal expiration (<code>lease-expiration-duration-in-seconds: 90</code>).</li>
+<li>If an instance crashes abruptly (<code>SIGKILL</code>), clients continue routing traffic to the dead instance for up to 90 seconds!</li>
+<li><strong>Production Tune</strong>: In high-velocity environments, tune heartbeat to <code>3</code> seconds and expiration to <code>10</code> seconds (<code>eureka.instance.lease-renewal-interval-in-seconds: 3</code>).</li>
+</ul>
+<ol>
+<li><strong>Self-Preservation Mode</strong>:</li>
+</ol>
+<ul>
+<li>If a network partition causes Eureka to miss heartbeats from &gt;15% of nodes, Eureka enters <strong>Self-Preservation Mode</strong>, refusing to evict nodes to prevent wiping out healthy instances.</li>
+<li>Design clients with client-side load balancers (Spring Cloud LoadBalancer) configured with reactive retries.</li>
+</ul>
+</section><section id="day-03-enterprise-api-gateway" class="chapter-container">
+<h1 id="day-03-enterprise-api-gateway-reactive-routing-jwt-security-rate-limiting" class="chapter-title">Day 03: Enterprise API Gateway (Reactive Routing, JWT Security &amp; Rate Limiting)</h1>
+<hr class="divider" />
+<h2 id="1-the-architectural-why-edge-ingress-vs-microservice-chaos">⏳ 1. The Architectural &quot;Why&quot;: Edge Ingress vs Microservice Chaos</h2>
+<p>Without an API Gateway at the edge:</p>
+<ol>
+<li><strong>Security Fragmentations</strong>: Every internal microservice must independently validate JWT signatures, query revocation lists, and decrypt auth headers.</li>
+<li><strong>Cross-Origin &amp; Protocol Impedance</strong>: Frontend clients must make 15 separate HTTP requests to disparate backend ports to render a single product dashboard.</li>
+<li><strong>No Centralized Defense</strong>: No single choke-point exists to enforce rate limiting, DDoS shielding, or distributed trace propagation (<code>traceparent</code>).</li>
+</ol>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+-----------------------------------------------------------------------------------+
+|                        ENTERPRISE API GATEWAY TOPOLOGY                            |
++-----------------------------------------------------------------------------------+
+|                                                                                   |
+|    External Clients (Web / iOS / Android)                                         |
+|                       │                                                           |
+|                       ▼ HTTPS (TLS 1.3 Termination)                               |
+|          +--------------------------------------------+                           |
+|          |         Spring Cloud Gateway (:8080)       |                           |
+|          |     (Netty EventLoop - Non-Blocking)       |                           |
+|          +--------------------------------------------+                           |
+|            │ Filter 1: JWT Signature &amp; Claims Validation                          |
+|            │ Filter 2: Redis Distributed Token Bucket Rate Limiting               |
+|            │ Filter 3: Header Mutation (Inject X-User-Id, X-Tenant-Id)            |
+|            ▼                                                                      |
+|    +--------------------+  +-----------------------+  +-------------------------+ |
+|    | Order Service      |  | Inventory Service     |  | Payment Service         | |
+|    | (Internal :8081)   |  | (Internal :8082)      |  | (Internal :8083)        | |
+|    +--------------------+  +-----------------------+  +-------------------------+ |
+|                                                                                   |
++-----------------------------------------------------------------------------------+</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-core-implementation-reactive-gateway-routing-jwt-propagation">🛠️ 2. Core Implementation: Reactive Gateway Routing &amp; JWT Propagation</h2>
+<p>Spring Cloud Gateway is built upon <strong>Project Reactor</strong> and <strong>Netty</strong>, not Tomcat servlets. It runs on an event-driven non-blocking I/O loop (<code>Epoll</code> on Linux).</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># application.yml</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">spring:</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  cloud:</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    gateway:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">      routes:</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        - id: order-service-route</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">          uri: lb://order-service</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">          predicates:</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">            - Path=/api/v1/orders/**</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">          filters:</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">            - name: RequestRateLimiter</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">              args:</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">                redis-rate-limiter.replenishRate: 500</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">                redis-rate-limiter.burstCapacity: 1000</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">                key-resolver: &quot;#{@userKeyResolver}&quot;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">            - AddRequestHeader=X-Gateway-Verified, true</span></div></code></pre>
+</div>
+<h3 id="global-reactive-jwt-authentication-filter">Global Reactive JWT Authentication Filter</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.gateway.filter;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> io.jsonwebtoken.<span class="tok-type">Claims</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> io.jsonwebtoken.<span class="tok-type">Jwts</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.cloud.gateway.filter.<span class="tok-type">GatewayFilterChain</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.cloud.gateway.filter.<span class="tok-type">GlobalFilter</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.core.<span class="tok-type">Ordered</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.http.<span class="tok-type">HttpHeaders</span>;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.http.<span class="tok-type">HttpStatus</span>;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.http.server.reactive.<span class="tok-type">ServerHttpRequest</span>;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.web.server.<span class="tok-type">ServerWebExchange</span>;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content"><span class="tok-keyword">import</span> reactor.core.publisher.<span class="tok-type">Mono</span>;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content"><span class="tok-keyword">import</span> java.security.<span class="tok-type">PublicKey</span>;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">18</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">JwtAuthenticationFilter</span> <span class="tok-keyword">implements</span> <span class="tok-type">GlobalFilter</span>, <span class="tok-type">Ordered</span> {</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">PublicKey</span> tokenPublicKey;</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">JwtAuthenticationFilter</span>(<span class="tok-type">PublicKey</span> tokenPublicKey) {</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">        <span class="tok-keyword">this</span>.tokenPublicKey = tokenPublicKey;</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Mono</span>&lt;<span class="tok-type">Void</span>&gt; <span class="tok-method">filter</span>(<span class="tok-type">ServerWebExchange</span> exchange, <span class="tok-type">GatewayFilterChain</span> chain) {</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">        <span class="tok-type">ServerHttpRequest</span> request = exchange.<span class="tok-method">getRequest</span>();</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">        <span class="tok-type">String</span> path = request.<span class="tok-method">getPath</span>().<span class="tok-method">toString</span>();</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">        <span class="tok-comment">// Bypass public unauthenticated endpoints</span></span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">        <span class="tok-keyword">if</span> (path.<span class="tok-method">startsWith</span>(<span class="tok-string">&quot;/api/v1/auth/&quot;</span>) <span class="tok-operator">||</span> path.<span class="tok-method">startsWith</span>(<span class="tok-string">&quot;/actuator/health&quot;</span>)) {</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">            <span class="tok-keyword">return</span> chain.<span class="tok-method">filter</span>(exchange);</span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">        <span class="tok-type">String</span> authHeader = request.<span class="tok-method">getHeaders</span>().<span class="tok-method">getFirst</span>(<span class="tok-type">HttpHeaders</span>.<span class="tok-type">AUTHORIZATION</span>);</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">        <span class="tok-keyword">if</span> (authHeader <span class="tok-operator">==</span> <span class="tok-literal">null</span> <span class="tok-operator">||</span> !authHeader.<span class="tok-method">startsWith</span>(<span class="tok-string">&quot;Bearer &quot;</span>)) {</span></div><div class="code-line"><span class="line-num">38</span><span class="line-content">            exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setStatusCode</span>(<span class="tok-type">HttpStatus</span>.<span class="tok-type">UNAUTHORIZED</span>);</span></div><div class="code-line"><span class="line-num">39</span><span class="line-content">            <span class="tok-keyword">return</span> exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setComplete</span>();</span></div><div class="code-line"><span class="line-num">40</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">41</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">42</span><span class="line-content">        <span class="tok-type">String</span> token = authHeader.<span class="tok-method">substring</span>(<span class="tok-number">7</span>);</span></div><div class="code-line"><span class="line-num">43</span><span class="line-content">        <span class="tok-keyword">try</span> {</span></div><div class="code-line"><span class="line-num">44</span><span class="line-content">            <span class="tok-type">Claims</span> claims = <span class="tok-type">Jwts</span>.<span class="tok-method">parser</span>()</span></div><div class="code-line"><span class="line-num">45</span><span class="line-content">                    .<span class="tok-method">verifyWith</span>(tokenPublicKey)</span></div><div class="code-line"><span class="line-num">46</span><span class="line-content">                    .<span class="tok-method">build</span>()</span></div><div class="code-line"><span class="line-num">47</span><span class="line-content">                    .<span class="tok-method">parseSignedClaims</span>(token)</span></div><div class="code-line"><span class="line-num">48</span><span class="line-content">                    .<span class="tok-method">getPayload</span>();</span></div><div class="code-line"><span class="line-num">49</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">50</span><span class="line-content">            <span class="tok-comment">// Mutate request headers: Strip raw JWT, forward clean, authenticated identity headers</span></span></div><div class="code-line"><span class="line-num">51</span><span class="line-content">            <span class="tok-type">ServerHttpRequest</span> mutatedRequest = request.<span class="tok-method">mutate</span>()</span></div><div class="code-line"><span class="line-num">52</span><span class="line-content">                    .<span class="tok-method">header</span>(<span class="tok-string">&quot;X-User-Id&quot;</span>, claims.<span class="tok-method">getSubject</span>())</span></div><div class="code-line"><span class="line-num">53</span><span class="line-content">                    .<span class="tok-method">header</span>(<span class="tok-string">&quot;X-User-Role&quot;</span>, claims.<span class="tok-method">get</span>(<span class="tok-string">&quot;role&quot;</span>, <span class="tok-type">String</span>.<span class="tok-keyword">class</span>))</span></div><div class="code-line"><span class="line-num">54</span><span class="line-content">                    .<span class="tok-method">header</span>(<span class="tok-string">&quot;X-Tenant-Id&quot;</span>, claims.<span class="tok-method">get</span>(<span class="tok-string">&quot;tenantId&quot;</span>, <span class="tok-type">String</span>.<span class="tok-keyword">class</span>))</span></div><div class="code-line"><span class="line-num">55</span><span class="line-content">                    .<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">56</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">57</span><span class="line-content">            <span class="tok-keyword">return</span> chain.<span class="tok-method">filter</span>(exchange.<span class="tok-method">mutate</span>().<span class="tok-method">request</span>(mutatedRequest).<span class="tok-method">build</span>());</span></div><div class="code-line"><span class="line-num">58</span><span class="line-content">        } <span class="tok-keyword">catch</span> (<span class="tok-type">Exception</span> ex) {</span></div><div class="code-line"><span class="line-num">59</span><span class="line-content">            exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setStatusCode</span>(<span class="tok-type">HttpStatus</span>.<span class="tok-type">FORBIDDEN</span>);</span></div><div class="code-line"><span class="line-num">60</span><span class="line-content">            <span class="tok-keyword">return</span> exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setComplete</span>();</span></div><div class="code-line"><span class="line-num">61</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">62</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">63</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">64</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">65</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">int</span> <span class="tok-method">getOrder</span>() {</span></div><div class="code-line"><span class="line-num">66</span><span class="line-content">        <span class="tok-keyword">return</span> -<span class="tok-number">100</span>; <span class="tok-comment">// Execute early in filter pipeline</span></span></div><div class="code-line"><span class="line-num">67</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">68</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="3-production-anti-pattern-blocking-netty-event-loops-the-gateway-freeze">💥 3. Production Anti-Pattern: Blocking Netty Event Loops (The Gateway Freeze)</h2>
+<h3 id="the-anti-pattern-broken-code">🔴 The Anti-Pattern (Broken Code)</h3>
+<p>Because Spring Cloud Gateway runs on Netty EventLoop threads (typically matching CPU cores: 4 to 8 threads), <strong>invoking any blocking I/O (JDBC, JPA, RestTemplate, or <code>.block()</code>) inside a filter immediately starves the entire gateway</strong>:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ❌ BROKEN: Blocking database call inside reactive Netty EventLoop filter!</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">UserBlacklistFilter</span> <span class="tok-keyword">implements</span> <span class="tok-type">GlobalFilter</span>, <span class="tok-type">Ordered</span> {</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">JdbcTemplate</span> jdbcTemplate; <span class="tok-comment">// BLOCKING JDBC!</span></span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">UserBlacklistFilter</span>(<span class="tok-type">JdbcTemplate</span> jdbcTemplate) {</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        <span class="tok-keyword">this</span>.jdbcTemplate = jdbcTemplate;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Mono</span>&lt;<span class="tok-type">Void</span>&gt; <span class="tok-method">filter</span>(<span class="tok-type">ServerWebExchange</span> exchange, <span class="tok-type">GatewayFilterChain</span> chain) {</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">        <span class="tok-type">String</span> userId = exchange.<span class="tok-method">getRequest</span>().<span class="tok-method">getHeaders</span>().<span class="tok-method">getFirst</span>(<span class="tok-string">&quot;X-User-Id&quot;</span>);</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        <span class="tok-comment">// 💣 DISASTER TRIGGER: Blocking thread waiting for relational database connection!</span></span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">        <span class="tok-type">Boolean</span> isBanned = jdbcTemplate.<span class="tok-method">queryForObject</span>(</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">                <span class="tok-string">&quot;SELECT is_banned FROM user_records WHERE user_id = ?&quot;</span>,</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">                <span class="tok-type">Boolean</span>.<span class="tok-keyword">class</span>, </span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">                userId</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">        );</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">        <span class="tok-keyword">if</span> (<span class="tok-type">Boolean</span>.<span class="tok-type">TRUE</span>.<span class="tok-method">equals</span>(isBanned)) {</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">            exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setStatusCode</span>(<span class="tok-type">HttpStatus</span>.<span class="tok-type">FORBIDDEN</span>);</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">            <span class="tok-keyword">return</span> exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setComplete</span>();</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">        <span class="tok-keyword">return</span> chain.<span class="tok-method">filter</span>(exchange);</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">int</span> <span class="tok-method">getOrder</span>() { <span class="tok-keyword">return</span> -<span class="tok-number">50</span>; }</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="the-disaster-netty-eventloop-starvation-global-freeze">🚨 The Disaster (Netty EventLoop Starvation &amp; Global Freeze)</h3>
+<p>When a traffic spike of 500 concurrent requests hits the gateway:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TEXT</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">2026-09-28 16:15:33.401 WARN [reactor.core.publisher.Operators] [reactor-http-epoll-4] : </span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">Blocking call! An operation was executed that blocks the thread: reactor-http-epoll-4</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">java.lang.IllegalStateException: Thread reactor-http-epoll-4 was blocked for 2480ms on JDBC query!</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    at com.enterprise.gateway.filter.UserBlacklistFilter.filter(UserBlacklistFilter.java:23)</span></div></code></pre>
+</div>
+<ul>
+<li><strong>Failure Analysis</strong>: Because the host machine has 4 CPU cores, Netty created exactly 4 event loop threads (<code>reactor-http-epoll-1</code> through <code>4</code>). When 4 concurrent queries waited 1.5 seconds on database connection pool contention, <strong>100% of the gateway&#x27;s event loops were locked</strong>. Every other microservice route (orders, payments, health checks) froze completely.</li>
+</ul>
+<h3 id="the-production-remedy-the-fixed-code-rationale">🟢 The Production Remedy (The Fixed Code &amp; Rationale)</h3>
+<p>Use non-blocking reactive Redis (<code>ReactiveRedisTemplate</code>) or dispatch blocking calls off the Netty EventLoop onto a dedicated bounded elastic scheduler (<code>Schedulers.boundedElastic()</code>):</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ✅ PRODUCTION FIX: Non-blocking Reactive Redis lookup preserves Netty EventLoops</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.gateway.filter;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.cloud.gateway.filter.<span class="tok-type">GatewayFilterChain</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.cloud.gateway.filter.<span class="tok-type">GlobalFilter</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.core.<span class="tok-type">Ordered</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.data.redis.core.<span class="tok-type">ReactiveStringRedisTemplate</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.http.<span class="tok-type">HttpStatus</span>;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.web.server.<span class="tok-type">ServerWebExchange</span>;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content"><span class="tok-keyword">import</span> reactor.core.publisher.<span class="tok-type">Mono</span>;</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">14</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ReactiveUserBlacklistFilter</span> <span class="tok-keyword">implements</span> <span class="tok-type">GlobalFilter</span>, <span class="tok-type">Ordered</span> {</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">ReactiveStringRedisTemplate</span> reactiveRedis;</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">ReactiveUserBlacklistFilter</span>(<span class="tok-type">ReactiveStringRedisTemplate</span> reactiveRedis) {</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        <span class="tok-keyword">this</span>.reactiveRedis = reactiveRedis;</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Mono</span>&lt;<span class="tok-type">Void</span>&gt; <span class="tok-method">filter</span>(<span class="tok-type">ServerWebExchange</span> exchange, <span class="tok-type">GatewayFilterChain</span> chain) {</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">        <span class="tok-type">String</span> userId = exchange.<span class="tok-method">getRequest</span>().<span class="tok-method">getHeaders</span>().<span class="tok-method">getFirst</span>(<span class="tok-string">&quot;X-User-Id&quot;</span>);</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">        <span class="tok-keyword">if</span> (userId <span class="tok-operator">==</span> <span class="tok-literal">null</span>) {</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">            <span class="tok-keyword">return</span> chain.<span class="tok-method">filter</span>(exchange);</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">        <span class="tok-comment">// Non-blocking reactive pipeline: NEVER blocks the Netty thread!</span></span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">        <span class="tok-keyword">return</span> reactiveRedis.<span class="tok-method">hasKey</span>(<span class="tok-string">&quot;blacklist:&quot;</span> + userId)</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">                .<span class="tok-method">flatMap</span>(isBlacklisted <span class="tok-operator">-&gt;</span> {</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">                    <span class="tok-keyword">if</span> (<span class="tok-type">Boolean</span>.<span class="tok-type">TRUE</span>.<span class="tok-method">equals</span>(isBlacklisted)) {</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">                        exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setStatusCode</span>(<span class="tok-type">HttpStatus</span>.<span class="tok-type">FORBIDDEN</span>);</span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">                        <span class="tok-keyword">return</span> exchange.<span class="tok-method">getResponse</span>().<span class="tok-method">setComplete</span>();</span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">                    }</span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">                    <span class="tok-keyword">return</span> chain.<span class="tok-method">filter</span>(exchange);</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">                });</span></div><div class="code-line"><span class="line-num">38</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">39</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">40</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">41</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">int</span> <span class="tok-method">getOrder</span>() { <span class="tok-keyword">return</span> -<span class="tok-number">50</span>; }</span></div><div class="code-line"><span class="line-num">42</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="4-senior-calibration-redis-token-bucket-rate-limiting-physics">🛡️ 4. Senior Calibration: Redis Token Bucket Rate Limiting Physics</h2>
+<ol>
+<li><strong>Token Bucket Algorithm</strong>:</li>
+</ol>
+<ul>
+<li><code>replenishRate</code>: Average sustained requests per second allowed.</li>
+<li><code>burstCapacity</code>: Max token reservoir accommodating transient traffic spikes without 429 throttling.</li>
+</ul>
+<ol>
+<li><strong>Distributed Redis Lua Script</strong>:</li>
+</ol>
+<ul>
+<li>Spring Cloud Gateway uses an atomic Redis Lua script (<code>request_rate_limiter.lua</code>) so rate limiting across 20 gateway replicas is strictly thread-safe without distributed locks.</li>
+</ul>
+</section><section id="day-04-event-bus-kafka" class="chapter-container">
+<h1 id="day-04-the-enterprise-event-bus-kafka-spring-cloud-stream" class="chapter-title">Day 04: The Enterprise Event Bus (Kafka &amp; Spring Cloud Stream)</h1>
+<hr class="divider" />
+<h2 id="1-the-architectural-why-synchronous-http-cascades-vs-event-driven-decoupling">⏳ 1. The Architectural &quot;Why&quot;: Synchronous HTTP Cascades vs Event-Driven Decoupling</h2>
+<p>In distributed microservices, relying on synchronous HTTP chains creates brittle <strong>failure cascades</strong>:</p>
+<ul>
+<li>Order Service calls Payment Service, which calls Inventory Service, which calls Notification Service.</li>
+<li>If Notification Service experiences a 3-second database lock, all 4 upstream services exhaust their Tomcat worker thread pools waiting for HTTP responses.</li>
+<li>The entire system collapses with <code>504 Gateway Timeout</code>.</li>
+</ul>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+-----------------------------------------------------------------------------------+
+|                        EVENT-DRIVEN BACKBONE ARCHITECTURE                         |
++-----------------------------------------------------------------------------------+
+|                                                                                   |
+|  +--------------------+                                                           |
+|  |   Order Service    |                                                           |
+|  |  (Fast Producer)   |                                                           |
+|  +--------------------+                                                           |
+|            │                                                                      |
+|            ▼ Produces OrderPlacedEvent (Java 17 Record)                           |
+|  +----------------------------------------------------------------------------+   |
+|  |                           Apache Kafka Cluster                             |   |
+|  |  Topic: orders.placed.v1 (6 Partitions, min.insync.replicas=2, acks=all)   |   |
+|  +----------------------------------------------------------------------------+   |
+|            │                                            │                         |
+|            ▼ Consumer Group: &quot;inventory-group&quot;          ▼ Consumer Group: &quot;notif&quot; |
+|  +-----------------------+                    +------------------------+          |
+|  |   Inventory Service   |                    |  Notification Service  |          |
+|  |  (Parallel Replicas)  |                    |  (Async Email / SMS)   |          |
+|  +-----------------------+                    +------------------------+          |
+|                                                                                   |
++-----------------------------------------------------------------------------------+</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-core-implementation-spring-cloud-stream-java-17-records">🛠️ 2. Core Implementation: Spring Cloud Stream &amp; Java 17 Records</h2>
+<h3 id="immutable-domain-event-definition">Immutable Domain Event Definition</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.order.event;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> java.math.<span class="tok-type">BigDecimal</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> java.time.<span class="tok-type">Instant</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">List</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">UUID</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">record</span> <span class="tok-type">OrderPlacedEvent</span>(</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">        <span class="tok-type">UUID</span> orderId,</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        <span class="tok-type">String</span> customerId,</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        <span class="tok-type">List</span>&lt;<span class="tok-type">OrderItem</span>&gt; items,</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">        <span class="tok-type">BigDecimal</span> totalAmount,</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">        <span class="tok-type">Instant</span> timestamp</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">) {</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">record</span> <span class="tok-type">OrderItem</span>(<span class="tok-type">String</span> sku, <span class="tok-keyword">int</span> quantity, <span class="tok-type">BigDecimal</span> unitPrice) {}</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="functional-kafka-consumer-with-dead-letter-queue-dlq">Functional Kafka Consumer with Dead Letter Queue (DLQ)</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.inventory.consumer;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> com.enterprise.order.event.<span class="tok-type">OrderPlacedEvent</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.slf4j.<span class="tok-type">Logger</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.slf4j.<span class="tok-type">LoggerFactory</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Bean</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Configuration</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">import</span> java.util.function.<span class="tok-type">Consumer</span>;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content"><span class="tok-annotation">@Configuration</span></span></div><div class="code-line"><span class="line-num">12</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">InventoryEventConsumers</span> {</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">static</span> <span class="tok-keyword">final</span> <span class="tok-type">Logger</span> log = <span class="tok-type">LoggerFactory</span>.<span class="tok-method">getLogger</span>(<span class="tok-type">InventoryEventConsumers</span>.<span class="tok-keyword">class</span>);</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    <span class="tok-annotation">@Bean</span></span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">Consumer</span>&lt;<span class="tok-type">OrderPlacedEvent</span>&gt; <span class="tok-method">processOrderPlaced</span>() {</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">        <span class="tok-keyword">return</span> event <span class="tok-operator">-&gt;</span> {</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">            log.<span class="tok-method">info</span>(<span class="tok-string">&quot;Received OrderPlacedEvent for orderId: {}&quot;</span>, event.<span class="tok-method">orderId</span>());</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">            <span class="tok-comment">// Reserve inventory idempotently</span></span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">            <span class="tok-keyword">if</span> (event.<span class="tok-method">totalAmount</span>().<span class="tok-method">signum</span>() <span class="tok-operator">&lt;=</span> <span class="tok-number">0</span>) {</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">                <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">IllegalArgumentException</span>(<span class="tok-string">&quot;Invalid negative or zero order amount!&quot;</span>);</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">            }</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">            log.<span class="tok-method">info</span>(<span class="tok-string">&quot;Inventory successfully reserved for SKU batch.&quot;</span>);</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">        };</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="production-kafka-bindings-configuration-application-yml">Production Kafka Bindings Configuration (<code>application.yml</code>)</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">spring:</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">  cloud:</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">    function:</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">      definition: processOrderPlaced</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    stream:</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">      bindings:</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        processOrderPlaced-in-0:</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">          destination: orders.placed.v1</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">          group: inventory-reservation-group</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">          consumer:</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">            max-attempts: 3</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">            back-off-initial-interval: 1000</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">            back-off-multiplier: 2.0</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">      kafka:</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        bindings:</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">          processOrderPlaced-in-0:</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">            consumer:</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">              enable-dlq: true</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">              dlq-name: orders.placed.v1.DLQ</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">              auto-commit-offset: false</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="3-production-anti-pattern-the-poison-pill-partition-jam-infinite-rebalance-storm">💥 3. Production Anti-Pattern: The Poison Pill Partition Jam (Infinite Rebalance Storm)</h2>
+<h3 id="the-anti-pattern-broken-code">🔴 The Anti-Pattern (Broken Code)</h3>
+<p>When deserialization fails or an unchecked business runtime exception is thrown without backoff or DLQ routing:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ❌ BROKEN: Swallowing exceptions without commit or throwing without DLQ</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-annotation">@Bean</span></span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-type">Consumer</span>&lt;<span class="tok-type">String</span>&gt; <span class="tok-method">fragileJsonConsumer</span>() {</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    <span class="tok-keyword">return</span> rawJson <span class="tok-operator">-&gt;</span> {</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">        <span class="tok-comment">// If message is malformed JSON or unmappable schema, throws RuntimeException!</span></span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        <span class="tok-type">OrderPlacedEvent</span> event = objectMapper.<span class="tok-method">readValue</span>(rawJson, <span class="tok-type">OrderPlacedEvent</span>.<span class="tok-keyword">class</span>);</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        paymentRepository.<span class="tok-method">save</span>(event); <span class="tok-comment">// If DB is busy, throws DataAccessException!</span></span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    };</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h3 id="the-disaster-kafka-consumer-group-rebalance-storm">🚨 The Disaster (Kafka Consumer Group Rebalance Storm)</h3>
+<p>When an unparseable malformed record (&quot;poison pill&quot;) is written to Partition 2:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TEXT</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">2026-09-28 17:02:11.902 ERROR [inventory,,] 2010 --- [container-0-C-1] o.s.k.l.KafkaMessageListenerContainer : </span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">Listener failed; Unhandled Exception: com.fasterxml.jackson.core.JsonParseException: Unexpected character &#x27;X&#x27;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">2026-09-28 17:02:12.105 INFO  [inventory,,] 2010 --- [container-0-C-1] o.a.k.c.c.i.ConsumerCoordinator : </span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">[Consumer clientId=inv-1, groupId=inventory-reservation-group] Revoking assigned partitions: [orders.placed.v1-2]</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">2026-09-28 17:02:12.450 INFO  [inventory,,] 2010 --- [container-0-C-1] o.a.k.c.c.i.ConsumerCoordinator : </span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">Rebalance failed: Heartbeat session timed out (max.poll.interval.ms exceeded)!</span></div></code></pre>
+</div>
+<ul>
+<li><strong>Failure Analysis</strong>: The listener thread crashed without committing the offset. Kafka attempts redelivery. The container crashes again, exceeding <code>max.poll.interval.ms</code> (300,000ms). The Kafka Coordinator declares the consumer dead and triggers a <strong>Consumer Group Rebalance</strong>. All consumers in the cluster stop processing for 45 seconds while rebalancing, only for another consumer to read the same poison pill and trigger another rebalance! The entire partition freezes forever.</li>
+</ul>
+<h3 id="the-production-remedy-the-fixed-code-rationale">🟢 The Production Remedy (The Fixed Code &amp; Rationale)</h3>
+<p>Combine an <strong>ErrorHandlingDeserializer</strong> with a <strong>DeadLetterPublishingRecoverer</strong> and Exponential Backoff:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ✅ PRODUCTION FIX: ErrorHandlingDeserializer routes malformed records to DLQ immediately</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.inventory.config;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.kafka.clients.consumer.<span class="tok-type">ConsumerConfig</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.kafka.common.<span class="tok-type">TopicPartition</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Bean</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Configuration</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.kafka.core.<span class="tok-type">KafkaTemplate</span>;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.kafka.listener.<span class="tok-type">CommonErrorHandler</span>;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.kafka.listener.<span class="tok-type">DeadLetterPublishingRecoverer</span>;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.kafka.listener.<span class="tok-type">DefaultErrorHandler</span>;</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.util.backoff.<span class="tok-type">ExponentialBackOff</span>;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content"><span class="tok-annotation">@Configuration</span></span></div><div class="code-line"><span class="line-num">15</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">KafkaResilienceConfig</span> {</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">    <span class="tok-annotation">@Bean</span></span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">CommonErrorHandler</span> <span class="tok-method">kafkaErrorHandler</span>(<span class="tok-type">KafkaTemplate</span>&lt;<span class="tok-type">Object</span>, <span class="tok-type">Object</span>&gt; template) {</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        <span class="tok-comment">// 1. Move irrecoverable records to DLQ after 3 retries</span></span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">        <span class="tok-type">DeadLetterPublishingRecoverer</span> recoverer = <span class="tok-keyword">new</span> <span class="tok-type">DeadLetterPublishingRecoverer</span>(</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">                template,</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">                (<span class="tok-keyword">record</span>, ex) <span class="tok-operator">-&gt;</span> <span class="tok-keyword">new</span> <span class="tok-type">TopicPartition</span>(<span class="tok-keyword">record</span>.<span class="tok-method">topic</span>() + <span class="tok-string">&quot;.DLQ&quot;</span>, <span class="tok-keyword">record</span>.<span class="tok-method">partition</span>())</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">        );</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">        <span class="tok-comment">// 2. Exponential backoff: 1s, 2s, 4s</span></span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">        <span class="tok-type">ExponentialBackOff</span> backOff = <span class="tok-keyword">new</span> <span class="tok-type">ExponentialBackOff</span>(<span class="tok-number">1000L</span>, <span class="tok-number">2.0</span>);</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">        backOff.<span class="tok-method">setMaxElapsedTime</span>(<span class="tok-number">10000L</span>);</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">        <span class="tok-type">DefaultErrorHandler</span> handler = <span class="tok-keyword">new</span> <span class="tok-type">DefaultErrorHandler</span>(recoverer, backOff);</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">        <span class="tok-comment">// Deserialization exceptions should fail immediately to DLQ without retrying</span></span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">        handler.<span class="tok-method">addNotRetryableExceptions</span>(</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">                org.apache.kafka.common.errors.<span class="tok-type">SerializationException</span>.<span class="tok-keyword">class</span>,</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">                com.fasterxml.jackson.core.<span class="tok-type">JsonParseException</span>.<span class="tok-keyword">class</span></span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">        );</span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">        <span class="tok-keyword">return</span> handler;</span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="4-senior-calibration-exactly-once-processing-eop-vs-idempotent-consumers">🛡️ 4. Senior Calibration: Exactly-Once Processing (EOP) vs Idempotent Consumers</h2>
+<ol>
+<li><strong>Kafka Transactions Overhead</strong>:</li>
+</ol>
+<ul>
+<li>Kafka Transactions (<code>isolation.level=read_committed</code>) add a 20–30% latency penalty due to two-phase commits (<code>COMMIT_MARKER</code>).</li>
+</ul>
+<ol>
+<li><strong>The Senior Truth</strong>:</li>
+</ol>
+<ul>
+<li>In 95% of enterprise architectures, <strong>Idempotent Consumers with an Outbox Pattern</strong> beat heavy distributed 2PC transactions.</li>
+<li>Dedup table in PostgreSQL (<code>INSERT INTO processed_events (event_id) VALUES (?) ON CONFLICT DO NOTHING</code>) guarantees business idempotency with zero Kafka transaction lock overhead.</li>
+</ul>
+</section><section id="day-05-apache-camel-eip-mastery" class="chapter-container">
+<h1 id="day-05-apache-camel-4-eip-mastery-enterprise-integration-patterns" class="chapter-title">Day 05: Apache Camel 4 EIP Mastery (Enterprise Integration Patterns)</h1>
+<hr class="divider" />
+<h2 id="1-the-architectural-why-enterprise-integration-patterns-eip">⏳ 1. The Architectural &quot;Why&quot;: Enterprise Integration Patterns (EIP)</h2>
+<p>Microservices do not live in a vacuum. In enterprise architectures, a microservice must frequently interface with legacy mainframes (AS400, SOAP), proprietary file drops (SFTP, CSV), SaaS endpoints (Salesforce, Stripe), and message brokers (JMS, ActiveMQ, Kafka).</p>
+<p>Writing custom boilerplate for parsing, retrying, transforming, splitting, and aggregating these heterogeneous protocols produces unmaintainable, spaghettified code. <strong>Apache Camel 4</strong> solves this by providing a first-class implementation of Gregor Hohpe&#x27;s <strong>Enterprise Integration Patterns (EIP)</strong> on top of Spring Boot 3.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+-----------------------------------------------------------------------------------+
+|                        CAMEL 4 EIP INTEGRATION PIPELINE                           |
++-----------------------------------------------------------------------------------+
+|                                                                                   |
+|  [Kafka Topic: orders.raw] ──► (Inbound Consumer)                                 |
+|                                       │                                           |
+|                                       ▼                                           |
+|                       +───────────────────────────────+                           |
+|                       |   Content-Based Router (EIP)  |                           |
+|                       +───────────────────────────────+                           |
+|                                 │           │                                     |
+|             When: Category=&#x27;B2B&#x27;│           │When: Category=&#x27;B2C&#x27;                 |
+|                                 ▼           ▼                                     |
+|                     +───────────────+   +─────────────────+                       |
+|                     | Wire Tap (EIP)|   | Splitter (EIP)  |                       |
+|                     |  (Audit Log)  |   | (Per Item Flow) |                       |
+|                     +───────────────+   +─────────────────+                       |
+|                                 │           │                                     |
+|                                 ▼           ▼                                     |
+|                     [Enterprise SAP]    [Aggregator (EIP)] ──► [HTTP Rest Client] |
+|                                                                                   |
++-----------------------------------------------------------------------------------+</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-core-implementation-content-based-router-wire-tap-camel-java-dsl">🛠️ 2. Core Implementation: Content-Based Router &amp; Wire Tap (Camel Java DSL)</h2>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.camel.routes;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.camel.builder.<span class="tok-type">RouteBuilder</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.camel.model.dataformat.<span class="tok-type">JsonLibrary</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">OrderFulfillmentRouteBuilder</span> <span class="tok-keyword">extends</span> <span class="tok-type">RouteBuilder</span> {</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">configure</span>() <span class="tok-keyword">throws</span> <span class="tok-type">Exception</span> {</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">        <span class="tok-comment">// Global Dead Letter Channel with exponential redelivery</span></span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">        <span class="tok-method">errorHandler</span>(<span class="tok-method">deadLetterChannel</span>(<span class="tok-string">&quot;kafka:orders.dlq?brokers={{kafka.bootstrap-servers}}&quot;</span>)</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">                .<span class="tok-method">maximumRedeliveries</span>(<span class="tok-number">3</span>)</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">                .<span class="tok-method">redeliveryDelay</span>(<span class="tok-number">1000</span>)</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">                .<span class="tok-method">backOffMultiplier</span>(<span class="tok-number">2.0</span>)</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">                .<span class="tok-method">useExponentialBackOff</span>()</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">                .<span class="tok-method">retryAttemptedLogLevel</span>(org.apache.camel.<span class="tok-type">LoggingLevel</span>.<span class="tok-type">WARN</span>));</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;kafka:orders.incoming?brokers={{kafka.bootstrap-servers}}&amp;groupId=camel-order-router&quot;</span>)</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">                .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;order-router-route&quot;</span>)</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">                .<span class="tok-method">unmarshal</span>().<span class="tok-method">json</span>(<span class="tok-type">JsonLibrary</span>.<span class="tok-type">Jackson</span>)</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">                .<span class="tok-method">choice</span>()</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">                    .<span class="tok-keyword">when</span>(<span class="tok-method">simple</span>(<span class="tok-string">&quot;${body[orderType]} == &#x27;ENTERPRISE_VIP&#x27;&quot;</span>))</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">                        .<span class="tok-method">log</span>(<span class="tok-string">&quot;Routing VIP order ${body[orderId]} to priority lane&quot;</span>)</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">                        .<span class="tok-method">wireTap</span>(<span class="tok-string">&quot;direct:audit-log&quot;</span>) <span class="tok-comment">// Non-blocking asynchronous audit copy</span></span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">                        .<span class="tok-method">to</span>(<span class="tok-string">&quot;kafka:orders.priority?brokers={{kafka.bootstrap-servers}}&quot;</span>)</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">                    .<span class="tok-keyword">when</span>(<span class="tok-method">simple</span>(<span class="tok-string">&quot;${body[orderType]} == &#x27;STANDARD&#x27;&quot;</span>))</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">                        .<span class="tok-method">to</span>(<span class="tok-string">&quot;direct:standard-processing&quot;</span>)</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">                    .<span class="tok-method">otherwise</span>()</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">                        .<span class="tok-method">log</span>(org.apache.camel.<span class="tok-type">LoggingLevel</span>.<span class="tok-type">ERROR</span>, <span class="tok-string">&quot;Unknown order type: ${body[orderType]}&quot;</span>)</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">                        .<span class="tok-method">to</span>(<span class="tok-string">&quot;direct:invalid-orders&quot;</span>)</span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">                .<span class="tok-method">end</span>();</span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;direct:audit-log&quot;</span>)</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">                .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;audit-tap-route&quot;</span>)</span></div><div class="code-line"><span class="line-num">38</span><span class="line-content">                .<span class="tok-method">marshal</span>().<span class="tok-method">json</span>(<span class="tok-type">JsonLibrary</span>.<span class="tok-type">Jackson</span>)</span></div><div class="code-line"><span class="line-num">39</span><span class="line-content">                .<span class="tok-method">to</span>(<span class="tok-string">&quot;elasticsearch://elasticsearch?operation=Index&amp;indexName=order-audit&quot;</span>);</span></div><div class="code-line"><span class="line-num">40</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">41</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="3-production-anti-pattern-unbounded-in-memory-aggregator-memory-leak-oom">💥 3. Production Anti-Pattern: Unbounded In-Memory Aggregator Memory Leak (OOM)</h2>
+<h3 id="the-anti-pattern-broken-code">🔴 The Anti-Pattern (Broken Code)</h3>
+<p>The <strong>Aggregator Pattern</strong> merges multiple related messages (e.g., individual line items of an order) into a single batch message based on a <code>correlationKey</code>.</p>
+<p>By default, Apache Camel aggregates messages <strong>in memory</strong>:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ❌ BROKEN: Unbounded in-memory aggregation without completion timeout or persistence</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-method">from</span>(<span class="tok-string">&quot;kafka:order.line.items?brokers={{kafka.bootstrap-servers}}&quot;</span>)</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">    .<span class="tok-method">aggregate</span>(<span class="tok-method">header</span>(<span class="tok-string">&quot;orderId&quot;</span>), <span class="tok-keyword">new</span> <span class="tok-type">OrderLineItemAggregationStrategy</span>())</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    <span class="tok-comment">// 💣 DISASTER TRIGGER: Waiting for 10 items. If an order only has 9 items, it stays in RAM forever!</span></span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    .<span class="tok-method">completionSize</span>(<span class="tok-number">10</span>)</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    .<span class="tok-method">to</span>(<span class="tok-string">&quot;direct:process-full-order&quot;</span>);</span></div></code></pre>
+</div>
+<h3 id="the-disaster-jvm-heap-exhaustion-message-loss-on-pod-restart">🚨 The Disaster (JVM Heap Exhaustion &amp; Message Loss on Pod Restart)</h3>
+<p>When thousands of partial orders arrive where a dropped network packet prevents the 10th item from arriving:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TEXT</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">2026-09-28 17:45:10.119 ERROR [camel-service,,] 9012 --- [Camel (camel-1) thread #1] </span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">o.a.c.p.a.AggregateProcessor : Failed to aggregate exchange</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">java.lang.OutOfMemoryError: Java heap space</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    at org.apache.camel.processor.aggregate.MemoryAggregationRepository.add(MemoryAggregationRepository.java:54)</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    at org.apache.camel.processor.aggregate.AggregateProcessor.doAggregate(AggregateProcessor.java:312)</span></div></code></pre>
+</div>
+<ul>
+<li><strong>Failure Analysis</strong>:</li>
+</ul>
+<ol>
+<li><strong>Memory Leak</strong>: Partial exchanges remain in <code>MemoryAggregationRepository</code> indefinitely. Under high throughput (100k messages/hr), JVM Old Generation memory fills up until the JVM crashes with <code>OutOfMemoryError</code>.</li>
+<li><strong>Data Loss on Restart</strong>: When Kubernetes restarts the pod, all in-flight partial aggregations sitting in heap memory vanish completely!</li>
+</ol>
+<h3 id="the-production-remedy-the-fixed-code-rationale">🟢 The Production Remedy (The Fixed Code &amp; Rationale)</h3>
+<p>Combine a <strong>completionTimeout</strong> (or <code>completionInterval</code>), an <strong>aggregation repository</strong> (JDBC or Redis backed), and handle timed-out completion batches:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">SPRING BOOT 3</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// ✅ PRODUCTION FIX: Redis/JDBC backed aggregation with completion timeout and safe evictions</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">package</span> com.enterprise.camel.routes;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.camel.builder.<span class="tok-type">RouteBuilder</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.camel.component.redis.processor.idempotent.<span class="tok-type">RedisIdempotentRepository</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.camel.processor.aggregate.jdbc.<span class="tok-type">JdbcAggregationRepository</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">import</span> javax.sql.<span class="tok-type">DataSource</span>;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">12</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">SafeAggregatorRouteBuilder</span> <span class="tok-keyword">extends</span> <span class="tok-type">RouteBuilder</span> {</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">DataSource</span> dataSource;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">SafeAggregatorRouteBuilder</span>(<span class="tok-type">DataSource</span> dataSource) {</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">        <span class="tok-keyword">this</span>.dataSource = dataSource;</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">configure</span>() <span class="tok-keyword">throws</span> <span class="tok-type">Exception</span> {</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">        <span class="tok-comment">// Persistent JDBC aggregation repository surviving pod crashes</span></span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">        <span class="tok-type">JdbcAggregationRepository</span> jdbcRepo = <span class="tok-keyword">new</span> <span class="tok-type">JdbcAggregationRepository</span>(</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">                <span class="tok-method">getContext</span>(), </span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">                <span class="tok-string">&quot;order_aggregation_store&quot;</span>, </span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">                dataSource</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">        );</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;kafka:order.line.items?brokers={{kafka.bootstrap-servers}}&quot;</span>)</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">                .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;safe-order-aggregator&quot;</span>)</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">                .<span class="tok-method">aggregate</span>(<span class="tok-method">header</span>(<span class="tok-string">&quot;orderId&quot;</span>), <span class="tok-keyword">new</span> <span class="tok-type">OrderLineItemAggregationStrategy</span>())</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">                    .<span class="tok-method">aggregationRepository</span>(jdbcRepo)</span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">                    .<span class="tok-method">completionSize</span>(<span class="tok-number">10</span>)</span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">                    .<span class="tok-method">completionTimeout</span>(<span class="tok-number">5000</span>) <span class="tok-comment">// Complete after 5 seconds even if size &lt; 10!</span></span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">                    .<span class="tok-method">completionTimeoutCheckerInterval</span>(<span class="tok-number">1000</span>)</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">                    .<span class="tok-method">discardOnCompletionTimeout</span>(<span class="tok-literal">false</span>) <span class="tok-comment">// Forward partial batches safely</span></span></div><div class="code-line"><span class="line-num">38</span><span class="line-content">                .<span class="tok-method">log</span>(<span class="tok-string">&quot;Completed aggregation for orderId: ${header.orderId}. Batch size: ${body.size()}&quot;</span>)</span></div><div class="code-line"><span class="line-num">39</span><span class="line-content">                .<span class="tok-method">to</span>(<span class="tok-string">&quot;direct:dispatch-aggregated-order&quot;</span>);</span></div><div class="code-line"><span class="line-num">40</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">41</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="4-senior-calibration-idempotent-consumer-pattern-with-redis">🛡️ 4. Senior Calibration: Idempotent Consumer Pattern with Redis</h2>
+<ol>
+<li><strong>At-Least-Once Delivery Reality</strong>:</li>
+</ol>
+<ul>
+<li>In distributed message brokers (Kafka, RabbitMQ, SQS), duplicate delivery is mathematically unavoidable due to network ACK timeouts.</li>
+</ul>
+<ol>
+<li><strong>Camel Idempotent Consumer</strong>:</li>
+</ol>
+<ul>
+<li>Wrap routes with <code>.idempotentConsumer(header(&quot;messageId&quot;), RedisIdempotentRepository.redisIdempotentRepository(redisTemplate, &quot;processed-messages&quot;))</code>.</li>
+<li>Before route execution begins, Camel atomically queries and sets the key in Redis with a 24-hour TTL (<code>EXPIRE</code>). If a duplicate message arrives, Camel discards it immediately, avoiding duplicated credit card charges or warehouse dispatches.</li>
+</ul>
+</section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    function copyCode(btn) {
+      const wrapper = btn.closest('.code-block-wrapper');
+      const lineContents = wrapper.querySelectorAll('.line-content');
+      let text = '';
+      if (lineContents.length > 0) {
+        text = Array.from(lineContents).map(el => el.innerText).join('\n');
+      } else {
+        const plain = wrapper.querySelector('.code-plain');
+        text = plain ? plain.innerText : wrapper.querySelector('pre code').innerText;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        const label = btn.querySelector('.copy-label');
+        const origText = label.innerText;
+        label.innerText = 'Copied! ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          label.innerText = origText;
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>

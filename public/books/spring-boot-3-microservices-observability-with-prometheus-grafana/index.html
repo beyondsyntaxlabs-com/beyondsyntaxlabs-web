@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spring Boot 3 Microservices Observability with Prometheus &amp; Grafana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-light: #ffedd5;
+      --accent: #2563eb;
+      
+      /* Real Website Code Block IDE Theme (One Dark Pro / Tokyo Night hybrid) */
+      --code-bg: #111520;
+      --code-header-bg: #181e2e;
+      --code-border: rgba(255, 255, 255, 0.1);
+      --code-text: #e2e8f0;
+      --code-line-num: #475569;
+      --code-line-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #f1f5f9;
+      --inline-code-border: #e2e8f0;
+      --inline-code-text: #c2410c;
+      
+      --callout-info-bg: #eff6ff;
+      --callout-info-border: #3b82f6;
+      --callout-important-bg: #faf5ff;
+      --callout-important-border: #a855f7;
+      --callout-warning-bg: #fffbeb;
+      --callout-warning-border: #f59e0b;
+      --callout-tip-bg: #f0fdf4;
+      --callout-tip-border: #22c55e;
+      
+      --sidebar-w: 320px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0a0d14;
+      --bg-card: #10141e;
+      --bg-sidebar: #0e121b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --border: #1e2638;
+      
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-light: rgba(249, 115, 22, 0.15);
+      --accent: #3b82f6;
+      
+      --code-bg: #0d111a;
+      --code-header-bg: #141a27;
+      --code-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #1a2234;
+      --inline-code-border: #2c3852;
+      --inline-code-text: #fb923c;
+      
+      --callout-info-bg: #172554;
+      --callout-important-bg: #2e1065;
+      --callout-warning-bg: #451a03;
+      --callout-tip-bg: #052e16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sidebar-header p {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-top: 0.25rem;
+    }
+
+    ul.nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    ul.nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    ul.nav-links a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    main.content {
+      flex: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 2.5rem 6rem 2.5rem;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .chapter-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.75rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    h1.chapter-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 2.25rem;
+      margin-bottom: 0.85rem;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 1.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    ul, ol {
+      margin-left: 1.75rem;
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* ==========================================================================
+       REAL CODE WEBSITE STYLING (IDE GRADE)
+       ========================================================================== */
+
+    .code-block-wrapper {
+      margin: 2rem 0;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-block-wrapper:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 6px 14px -2px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1.1rem;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+
+    .code-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mac-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .mac-dot.red    { background-color: #ff5f56; border: 0.5px solid #e0443e; }
+    .mac-dot.yellow { background-color: #ffbd2e; border: 0.5px solid #dea123; }
+    .mac-dot.green  { background-color: #27c93f; border: 0.5px solid #1aab29; }
+
+    .code-lang-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-header-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2) !important;
+      color: #4ade80 !important;
+      border-color: rgba(34, 197, 94, 0.5) !important;
+    }
+
+    /* Pre & Code Surface */
+    pre.code-pre {
+      margin: 0;
+      padding: 1.25rem 0;
+      background: transparent;
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.68;
+      letter-spacing: -0.01em;
+      overflow-x: auto;
+      tab-size: 4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-variant-ligatures: normal;
+      font-feature-settings: "liga" 1, "calt" 1;
+    }
+
+    code.code-body {
+      display: block;
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Line Numbers Gutter */
+    .code-line {
+      display: flex;
+      min-height: 1.68em;
+      transition: background-color 0.15s ease;
+    }
+
+    .code-line:hover {
+      background-color: rgba(255, 255, 255, 0.035);
+    }
+
+    .line-num {
+      width: 3.4rem;
+      min-width: 3.4rem;
+      padding-right: 1.1rem;
+      text-align: right;
+      color: var(--code-line-num);
+      user-select: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-right: 1px solid var(--code-line-border);
+    }
+
+    .line-content {
+      flex: 1;
+      padding-left: 1.1rem;
+      padding-right: 1.5rem;
+      white-space: pre;
+    }
+
+    .code-plain {
+      padding: 0 1.5rem;
+      white-space: pre;
+    }
+
+    /* Sleek Dark Scrollbars */
+    pre.code-pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre.code-pre::-webkit-scrollbar-track {
+      background: var(--code-bg);
+    }
+    pre.code-pre::-webkit-scrollbar-thumb {
+      background: #2b354b;
+      border-radius: 4px;
+    }
+    pre.code-pre::-webkit-scrollbar-thumb:hover {
+      background: #3e4c6b;
+    }
+
+    /* ==========================================================================
+       SYNTAX TOKENS (One Dark Pro / JetBrains Modern Highlighting)
+       ========================================================================== */
+    .tok-keyword    { color: #c678dd; font-weight: 600; } /* class, public, new, var, try, catch */
+    .tok-type       { color: #e5c07b; font-weight: 600; } /* VirtualThread, Thread, String, Long */
+    .tok-method     { color: #61afef; }                   /* ofVirtual, start, join, println */
+    .tok-string     { color: #98c379; }                   /* "Hello World" */
+    .tok-number     { color: #d19a66; }                   /* 10_000, 200, 40 */
+    .tok-literal    { color: #e06c75; font-weight: 600; } /* true, false, null */
+    .tok-comment    { color: #7f848e; font-style: italic; opacity: 0.9; } /* // comments */
+    .tok-annotation { color: #e5c07b; font-style: italic; } /* @Override */
+    .tok-operator   { color: #56b6c2; }                   /* ->, ::, ==, != */
+    .tok-property   { color: #e06c75; font-weight: 600; } /* JSON keys */
+    .tok-command    { color: #61afef; font-weight: 600; } /* java, javac, rsync */
+    .tok-flag       { color: #d19a66; }                   /* -Djdk..., -Xss */
+    .tok-var        { color: #e06c75; }                   /* $VAR */
+    .tok-prompt     { color: #64748b; user-select: none; }/* $ */
+
+    /* Inline Code (inside prose) */
+    p code, li code, td code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      font-weight: 600;
+      padding: 0.18rem 0.45rem;
+      border-radius: 5px;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      border: 1px solid var(--inline-code-border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid;
+      padding: 1.1rem 1.35rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.5rem 0;
+    }
+
+    .callout-info { background: var(--callout-info-bg); border-color: var(--callout-info-border); }
+    .callout-important { background: var(--callout-important-bg); border-color: var(--callout-important-border); }
+    .callout-warning { background: var(--callout-warning-bg); border-color: var(--callout-warning-border); }
+    .callout-tip { background: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
+
+    .callout-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-sidebar);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    hr.divider {
+      border: 0;
+      height: 1px;
+      background: var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ==========================================================================
+       PUBLICATION-GRADE PRINT STYLESHEET (A4 & Letter Zero-Cutting Optimization)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm 16mm 12mm;
+    }
+
+    @media print {
+      /* 1. Global Reset & Clean Paper Layout */
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 9.5pt !important;
+        line-height: 1.5 !important;
+      }
+
+      aside.sidebar, .top-controls, .copy-btn, .mac-dots {
+        display: none !important;
+      }
+
+      main.content {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 2. Chapters & Headings */
+      .chapter-container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 0 2rem 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      h1.chapter-title {
+        font-size: 17pt !important;
+        color: #000000 !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-bottom: 2px solid #000000 !important;
+        padding-bottom: 0.35rem !important;
+      }
+
+      h2, h3, h4 {
+        color: #0f172a !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      h2 {
+        font-size: 13pt !important;
+        margin-top: 1.4rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding-bottom: 0.2rem !important;
+      }
+      h3 { font-size: 11pt !important; margin-top: 1.1rem !important; }
+
+      a {
+        color: #0f172a !important;
+        text-decoration: underline !important;
+      }
+
+      /* 3. SIMPLE READABLE NO-COLOR PRINT CODE BLOCKS (Zero Cutting) */
+      .code-block-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 4px !important;
+        margin: 0.8rem 0 !important;
+        page-break-inside: auto !important;     /* Multi-page code blocks */
+        break-inside: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;         /* Clean white paper background */
+      }
+
+      .code-header {
+        background: #f1f5f9 !important;         /* Light paper header */
+        color: #0f172a !important;
+        padding: 0.3rem 0.6rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      .code-lang-pill {
+        color: #1e293b !important;
+        background: #e2e8f0 !important;
+        border: 1px solid #94a3b8 !important;
+        font-size: 7pt !important;
+        font-weight: 700 !important;
+        padding: 1px 6px !important;
+        text-transform: uppercase !important;
+      }
+
+      pre.code-pre {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0.5rem 0 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.45 !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;       /* Soft wrap long lines cleanly */
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      code.code-body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+      }
+
+      .code-line {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        min-height: auto !important;
+        page-break-inside: avoid !important;    /* Single lines never sliced across page breaks */
+        break-inside: avoid !important;
+        background: transparent !important;
+      }
+
+      .code-line:hover {
+        background: transparent !important;
+      }
+
+      .line-num {
+        width: 2.2rem !important;
+        min-width: 2.2rem !important;
+        padding-right: 0.5rem !important;
+        font-size: 6.8pt !important;
+        color: #94a3b8 !important;
+        background: #f8fafc !important;
+        border-right: 1px solid #cbd5e1 !important;
+        user-select: none !important;
+      }
+
+      .line-content {
+        flex: 1 !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        color: #0f172a !important;
+      }
+
+      .code-plain {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 0.6rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        font-size: 7.2pt !important;
+        line-height: 1.35 !important;
+      }
+
+      /* RESET SYNTAX HIGHLIGHTING TO SIMPLE READABLE BOOK PRINT FORMAT (NO NEON COLORS) */
+      .syn-kw {
+        color: #000000 !important;
+        font-weight: 700 !important;           /* Bold keywords (public, class, if, return) */
+      }
+
+      .syn-type {
+        color: #0f172a !important;
+        font-weight: 600 !important;           /* Semi-bold types (String, List, Thread) */
+      }
+
+      .syn-fn {
+        color: #000000 !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-str {
+        color: #1e293b !important;             /* Crisp charcoal strings */
+        font-style: normal !important;
+      }
+
+      .syn-com {
+        color: #64748b !important;             /* Muted italic slate for comments */
+        font-style: italic !important;
+      }
+
+      .syn-ann {
+        color: #334155 !important;             /* Crisp charcoal annotations */
+        font-style: italic !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-num, .syn-lit {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-op {
+        color: #1e293b !important;
+      }
+
+      /* 4. Tables & Callouts for Simple Readable Paper */
+      .table-container {
+        overflow: visible !important;
+        margin: 1rem 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        background: #ffffff !important;
+      }
+
+      table {
+        font-size: 8pt !important;
+        width: 100% !important;
+        page-break-inside: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #94a3b8 !important;
+      }
+
+      td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #1e293b !important;
+      }
+
+      th, td {
+        padding: 0.35rem 0.55rem !important;
+      }
+
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout {
+        margin: 0.8rem 0 !important;
+        padding: 0.6rem 0.8rem !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #475569 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout-title {
+        color: #0f172a !important;
+        font-weight: 700 !important;
+      }
+
+      hr.divider {
+        border: 0 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        margin: 1.2rem 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>📈 Observability Masterclass</h2>
+      <p>Spring Boot 3, Prometheus &amp; Grafana</p>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#table-of-contents">📑 Table of Contents</a></li>
+      <li><a href="#day-01-prometheus-tsdb-architecture-and-micrometer-internals">Day 01: Telemetry Foundations &amp; The Prometheus TSDB Engine Internals</a></li><li><a href="#day-02-micrometer-primitives-and-jvm-instrumentation">Day 02: Micrometer Primitives &amp; Deep JVM/Container Instrumentation</a></li><li><a href="#day-03-empirical-disasters-cardinality-and-quantile-fallacy">Day 03: Empirical Observability Disasters &amp; Production Defenses</a></li><li><a href="#day-04-promql-mastery-and-golden-signals">Day 04: PromQL for Staff Engineers &amp; Golden Signal Engineering</a></li><li><a href="#day-05-grafana-dashboards-as-code-and-alerting">Day 05: Grafana Dashboards-as-Code &amp; Enterprise Alerting</a></li><li><a href="#day-06-production-microservice-docker-compose-stack">Day 06: Complete Containerized Microservices Stack &amp; Verification Lab</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="top-controls">
+      <button class="btn" onclick="toggleTheme()">🌓 Toggle Theme</button>
+      <button class="btn" onclick="window.print()">🖨️ Print Book</button>
+    </div>
+
+    <section id="table-of-contents" class="chapter-container">
+      <h1 id="spring-boot-3-microservices-observability-with-prometheus-grafana" class="chapter-title">Spring Boot 3 Microservices Observability with Prometheus &amp; Grafana</h1>
+<h2 id="master-syllabus-curriculum-roadmap">📑 Master Syllabus &amp; Curriculum Roadmap</h2>
+<div class="callout callout-info"><div class="callout-header"><strong>Note</strong></div><div class="callout-body"><strong>Baseline Stack:</strong> Java 21 LTS, Spring Boot 3.3.x, Micrometer 1.12+, Prometheus 2.50+, Grafana 10.4+, Docker Compose <strong>Calibration:</strong> Staff / Principal Site Reliability Engineer &amp; Distributed Systems Architect (13+ YoE) <strong>Philosophy:</strong> First-Principles Telemetry, Zero Cardinality Explosions, Hardware-Aware TSDB Mechanics &amp; Actionable Alerting</div></div>
+<hr class="divider" />
+<h3 id="module-1-architectural-foundations-tsdb-engine-physics-day-1">Module 1: Architectural Foundations &amp; TSDB Engine Physics (Day 1)</h3>
+<ul>
+<li>[x] <strong>Day 01</strong>: Telemetry Foundations &amp; The Prometheus TSDB Engine Internals</li>
+<li><em>Scraping Mechanics</em>: Pull vs Push trade-offs, TCP kernel socket states (<code>TIME_WAIT</code>, ephemeral port exhaustion), and jittered scraping.</li>
+<li><em>Prometheus Storage Architecture</em>: Head chunk in-memory buffer, Write-Ahead Log (WAL), 2-hour immutable block creation, and background compactor mechanics.</li>
+<li><em>Compression Physics</em>: Gorilla timestamp delta-of-delta compression and floating-point XOR value compression.</li>
+<li><em>Spring Boot 3 Telemetry Engine</em>: Micrometer 1.12+ <code>MeterRegistry</code>, <code>CompositeMeterRegistry</code>, Spring Boot Observation API (<code>ObservationRegistry</code>), <code>@Observed</code>, and Actuator <code>/actuator/prometheus</code> endpoint lifecycle.</li>
+</ul>
+<h3 id="module-2-the-core-metric-primitives-microservice-telemetry-day-2">Module 2: The Core Metric Primitives &amp; Microservice Telemetry (Day 2)</h3>
+<ul>
+<li>[x] <strong>Day 02</strong>: Micrometer Primitives &amp; Deep JVM/Container Instrumentation</li>
+<li><em>The Fundamental Primitives</em>: <code>Counter</code> (monotonic progressions, counter resets), <code>Gauge</code> (instantaneous states, weak references, anti-pattern pitfalls), <code>Timer</code> (latency, SLA boundaries), and <code>DistributionSummary</code> (payload sizes).</li>
+<li><em>Spring Boot 3 Observation API</em>: Context-aware metrics &amp; distributed tracing unified instrumentation.</li>
+<li><em>JVM Out-of-the-Box Metrics</em>: G1GC/ZGC pause duration (<code>jvm_gc_pause_seconds</code>), heap vs metaspace allocation cliffs, and thread states (<code>jvm_threads_live_threads</code>).</li>
+<li><em>Infrastructure Instrumentation</em>: HikariCP connection pool metrics (<code>hikaricp_connections_active</code>, <code>hikaricp_connections_pending</code>, connection timeout cliffs), and Tomcat/Netty request queues.</li>
+</ul>
+<h3 id="module-3-empirical-anti-patterns-catastrophic-failure-modes-day-3">Module 3: Empirical Anti-Patterns &amp; Catastrophic Failure Modes (Day 3)</h3>
+<ul>
+<li>[x] <strong>Day 03</strong>: Empirical Observability Disasters &amp; Production Defenses</li>
+<li><em>Disaster 1: Cardinality Explosion Meltdown</em>: Dynamic UUIDs/UserIDs in metric tags, TSDB memory blast to 32GB+, scrape HTTP 504 timeouts, Prometheus OOM crashlooping.</li>
+<li><em>Disaster 2: The Client-Side Quantile Aggregation Fallacy</em>: Micrometer <code>.publishPercentiles()</code> vs server-side histograms. Why <code>avg(p99)</code> across microservice pods is a mathematical illusion that masks 10-second latency spikes.</li>
+<li><em>Production Remedy</em>: Micrometer <code>MeterFilter</code> deny lists, maximum tag limiters (<code>MeterFilter.maximumAllowableTags</code>), and explicit SLA bucket arrays (<code>serviceLevelObjectives</code>).</li>
+</ul>
+<h3 id="module-4-promql-deep-dive-the-four-golden-signals-day-4">Module 4: PromQL Deep-Dive &amp; The Four Golden Signals (Day 4)</h3>
+<ul>
+<li>[x] <strong>Day 04</strong>: PromQL for Staff Engineers &amp; Golden Signal Engineering</li>
+<li><em>Language Mechanics</em>: Instant Vectors vs Range Vectors, label matchers (<code>=</code>, <code>!=</code>, <code>=~</code>, <code>!~</code>), offset modifiers, vector matching (<code>on()</code>, <code>ignoring()</code>, <code>group_left</code>, <code>group_right</code>).</li>
+<li><em>Rate Mechanics</em>: <code>rate()</code> vs <code>irate()</code> vs <code>increase()</code>. Why <code>rate()</code> handles counter resets and extrapolates boundaries, while <code>irate()</code> evaluates only the last two data points.</li>
+<li><em>Histogram Math</em>: <code>histogram_quantile(0.99, sum(rate(...[5m])) by (le))</code> linear interpolation mechanics.</li>
+<li><em>The RED &amp; USE Methods</em>:</li>
+<li><strong>Rate</strong>: Request throughput per microservice route (<code>sum(rate(http_server_requests_seconds_count[5m])) by (uri)</code>).</li>
+<li><strong>Errors</strong>: HTTP 5xx error percentage and circuit breaker open events.</li>
+<li><strong>Duration</strong>: p50, p95, and p99 latency percentiles across distributed replicas.</li>
+<li><strong>Saturation</strong>: JVM heap headroom and HikariCP connection pool utilization.</li>
+</ul>
+<h3 id="module-5-grafana-dashboards-as-code-enterprise-alerting-day-5">Module 5: Grafana Dashboards-as-Code &amp; Enterprise Alerting (Day 5)</h3>
+<ul>
+<li>[x] <strong>Day 05</strong>: Grafana Provisioning &amp; Multi-Window SLO Alerting</li>
+<li><em>Declarative Provisioning</em>: Zero-click dashboard and datasource management via <code>/etc/grafana/provisioning/</code>.</li>
+<li><em>Variable Templating</em>: Hierarchical multi-select variables (<code><span class="math">datasource</code>, <code></span>environment</code>, <code><span class="math">app</code>, <code></span>instance</code>, <code>$uri</code>).</li>
+<li><em>Panel Engineering</em>: Time-series graphing, threshold overrides, heatmaps, and stat summary gauges.</li>
+<li><em>Grafana Unified Alerting</em>: Multi-window multi-burn-rate alerting algorithms, Alertmanager notification policies, and silences.</li>
+</ul>
+<h3 id="module-6-end-to-end-production-microservices-lab-day-6">Module 6: End-to-End Production Microservices Lab (Day 6)</h3>
+<ul>
+<li>[x] <strong>Day 06</strong>: Complete Containerized Microservices Stack &amp; Verification Lab</li>
+<li><em>Architecture</em>: Spring Boot 3.3.x <code>order-service</code> + Prometheus + Grafana in Docker Compose.</li>
+<li><em>Simulated Production Workloads</em>: Realistic order processing, checkout traffic, intermittent payment gateway latency spikes, and 500 error injections.</li>
+<li><em>Validation</em>: Live scraping verification, PromQL query validation, and interactive Grafana dashboards.</li>
+</ul>
+    </section>
+
+    <section id="day-01-prometheus-tsdb-architecture-and-micrometer-internals" class="chapter-container">
+<h1 id="day-01-telemetry-foundations-the-prometheus-tsdb-engine-internals" class="chapter-title">Day 01: Telemetry Foundations &amp; The Prometheus TSDB Engine Internals</h1>
+<p>Observability is not merely the collection of logs, traces, and metrics; it is the mathematical capability to infer the internal states of a distributed system based solely on its external outputs. In modern microservice topologies built on Java 21 and Spring Boot 3, metrics represent the high-frequency heartbeat of production reliability.</p>
+<p>To design robust observability architectures, a Staff or Principal Engineer must look beyond simple dashboard charts and understand the underlying mechanics: why Prometheus chose a pull model, how its Time-Series Database (TSDB) compresses samples using Gorilla algorithms in kernel memory, and how Spring Boot 3&#x27;s Actuator and Micrometer abstractions turn Java bytecode execution into Prometheus metrics.</p>
+<hr class="divider" />
+<h2 id="1-architectural-paradigms-pull-vs-push-models">1. Architectural Paradigms: Pull vs. Push Models</h2>
+<p>Every metrics pipeline must solve a fundamental networking problem: how does telemetry travel from thousands of microservice instances to a centralized analytical engine?</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                    METRICS TRANSPORT TOPOLOGIES                                    |
++----------------------------------------------------------------------------------------------------+
+
+  PUSH MODEL (e.g., StatsD, Datadog Agent, InfluxDB):
+  +------------------+         UDP / TCP Push
+  | Microservice Pod | ─────────────────────────────► [ Central Metric Gateway ]
+  +------------------+   (High volume under load      (Prone to ingestion queue backpressure,
+                          can flood egress network)    packet drops, or client buffer overflows)
+
+  PULL MODEL (Prometheus):
+  +------------------+    HTTP GET /actuator/prometheus
+  | Microservice Pod | ◄───────────────────────────── [ Prometheus TSDB Server ]
+  +------------------+         (Every 5s or 15s)       (Scraper controls ingestion rate,
+   (Passive endpoint;                                   detects outages via connection failure)
+    zero network push)</div></code></pre>
+</div>
+<h3 id="the-physics-of-the-pull-model">The Physics of the Pull Model</h3>
+<p>Prometheus operates primarily via a <strong>pull model</strong> (scraping). Instead of application instances actively pushing UDP/TCP packets to a remote ingestor, Prometheus periodically makes an HTTP <code>GET</code> request to <code>/actuator/prometheus</code> on each microservice replica.</p>
+<h4>Why Pull Prevents Microservice Meltdowns</h4>
+<ol>
+<li><strong>Implicit Backpressure</strong>: In high-load scenarios (e.g., Black Friday flash sales where request throughput spikes from 2k req/sec to 100k req/sec), push-based agents either allocate massive Java heap queues to buffer outbound metric packets or drop them under thread contention. In a pull model, the microservice does not send extra outbound network traffic when traffic surges. It merely increments atomic memory counters. The Prometheus scraper queries the endpoint on its own schedule (e.g., every 5 seconds), reading the aggregated snapshot in one HTTP response.</li>
+<li><strong>Deterministic Liveness Detection</strong>: In a push model, if a microservice crashes silently or gets trapped in a JVM Stop-The-World (STW) garbage collection pause, the central ingestor simply sees no metrics. Is the service dead, or is there zero traffic? With Prometheus pull scraping, a failed TCP connection or HTTP 504 timeout immediately increments the synthetic metric <code>up{job=&quot;order-service&quot;, instance=&quot;...&quot;} = 0</code>.</li>
+<li><strong>Decoupled Metric Consumers</strong>: Multiple Prometheus instances (e.g., a local development scraper, a primary production Prometheus, and a disaster recovery Prometheus) can scrape the same <code>/actuator/prometheus</code> endpoint without the application needing to configure multiple egress destinations.</li>
+</ol>
+<h4>Network Socket Considerations: Ephemeral Ports and <code>TIME_WAIT</code></h4>
+<p>When Prometheus scrapes thousands of microservice targets at high frequencies (e.g., 5-second intervals), it initiates frequent HTTP connections. If HTTP Keep-Alive (persistent connections) is disabled or broken by misconfigured reverse proxies:</p>
+<ul>
+<li>Every scrape creates a new TCP handshake (<code>SYN</code> -&gt; <code>SYN-ACK</code> -&gt; <code>ACK</code>).</li>
+<li>Upon connection close, the kernel places sockets into the <code>TIME_WAIT</code> state for <code>2 * MSL</code> (Maximum Segment Lifetime, typically 60 seconds on Linux).</li>
+<li>This can exhaust ephemeral port ranges (<code>/proc/sys/net/ipv4/ip_local_port_range</code>), resulting in <code>java.net.NoRouteToHostException: Cannot assign requested address</code>.</li>
+<li><strong>Engineering Rule</strong>: Always ensure Prometheus and Spring Boot Actuator use HTTP/1.1 persistent keep-alive connections.</li>
+</ul>
+<hr class="divider" />
+<h2 id="2-prometheus-tsdb-storage-engine-internals">2. Prometheus TSDB Storage Engine Internals</h2>
+<p>Prometheus is powered by a custom-engineered Time-Series Database (TSDB) optimized for append-only, high-write throughput. Understanding its storage tiers is critical when architecting high-throughput microservices.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                 PROMETHEUS TSDB STORAGE LIFECYCLE                                  |
++----------------------------------------------------------------------------------------------------+
+
+      HTTP Scrape Data (Appended in real-time)
+             │
+             ▼
+  ┌────────────────────────────────────────────────────────┐
+  │ HEAD CHUNK (In-Memory Buffer)                          │
+  │ - Append-only memory buffers (120 samples per chunk)   │
+  │ - Synchronously appended to Write-Ahead Log (WAL)      │
+  └──────────┬───────────────────────────────┬─────────────┘
+             │                               │
+       Write-Ahead Log               Every 2 Hours (Flush)
+             │                               │
+             ▼                               ▼
+  ┌───────────────────────┐        ┌────────────────────────────────────────────────┐
+  │ WAL (Disk Segments)   │        │ 2-HOUR IMMUTABLE BLOCK (Persistent Disk)       │
+  │ Crash recovery replay │        │ ├── meta.json (Time boundaries &amp; stats)        │
+  │ 128MB segment files   │        │ ├── chunks/000001 (Compressed TSDB blocks)     │
+  └───────────────────────┘        │ ├── tombstones (Soft deletions)                │
+                                   │ └── index (Inverted index for labels)          │
+                                   └────────────────────────┬───────────────────────┘
+                                                            │
+                                              Background Compactor (Every 2h - 8h)
+                                                            ▼
+                                   ┌────────────────────────────────────────────────┐
+                                   │ COMPACTED BLOCKS (Merged larger intervals)     │
+                                   │ (e.g., 6h, 18h blocks for long-term retention) │
+                                   └────────────────────────────────────────────────┘</div></code></pre>
+</div>
+<h3 id="the-lifecycle-of-a-metric-sample">The Lifecycle of a Metric Sample</h3>
+<ol>
+<li><strong>Head Chunks (In-Memory)</strong>:</li>
+</ol>
+<ul>
+<li>When Prometheus scrapes <code>/actuator/prometheus</code>, samples are received as <code>(timestamp, float64)</code> pairs.</li>
+<li>Incoming samples are held in memory in <strong>Head Chunks</strong>. Each chunk holds up to 120 samples before cutting a new chunk.</li>
+</ul>
+<ol>
+<li><strong>Write-Ahead Log (WAL)</strong>:</li>
+</ol>
+<ul>
+<li>To guard against process crashes, samples written to the in-memory head chunk are immediately logged sequentially to the on-disk <strong>WAL</strong> in 128MB segment files (<code>data/wal/0000000X</code>).</li>
+<li>The write is sequential and zero-seek, utilizing OS page cache write-back mechanics.</li>
+</ul>
+<ol>
+<li><strong>2-Hour Immutable Block Cut</strong>:</li>
+</ol>
+<ul>
+<li>Every 2 hours, the in-memory chunks spanning that 2-hour window are finalized, compressed, and written to persistent storage as an immutable directory containing:</li>
+<li><code>chunks/</code>: Raw compressed metric samples.</li>
+<li><code>index</code>: Inverted index mapping metric names and label pairs (<code>label_name=&quot;label_value&quot;</code>) to posting lists (chunk references).</li>
+<li><code>meta.json</code>: Summary metadata and block time boundaries.</li>
+</ul>
+<ol>
+<li><strong>Compactor</strong>:</li>
+</ol>
+<ul>
+<li>Over time, a background compactor process merges multiple adjacent 2-hour blocks into larger blocks (e.g., 6-hour, 18-hour blocks) to optimize query read performance and deduplicate tombstones (deleted series).</li>
+</ul>
+<h3 id="compression-physics-the-gorilla-algorithm">Compression Physics: The Gorilla Algorithm</h3>
+<p>Prometheus stores floating-point telemetry using algorithms adapted from Facebook&#x27;s Gorilla paper:</p>
+<ul>
+<li><strong>Timestamp Compression (Delta-of-Delta)</strong>: Because Prometheus scrapes on fixed schedules (e.g., every 5000ms), consecutive timestamps <span class="math"> t_1, t_2, t_3 </span> have almost identical deltas <span class="math"> D_1 = t_2 - t_1 </span>, <span class="math"> D_2 = t_3 - t_2 </span>. The delta-of-delta <span class="math"> D_2 - D_1 </span> is almost always <code>0</code>. A delta-of-delta of <code>0</code> is stored in <strong>a single bit (<code>0</code>)</strong>, drastically reducing timestamp overhead from 64 bits to ~1.37 bits per sample!</li>
+<li><strong>Value Compression (XOR Floating-Point)</strong>: Metric values (e.g., request counters, memory bytes) often change minimally between scrapes. The TSDB computes the bitwise XOR between the IEEE 754 64-bit float of the previous value and the current value. If values are identical, the XOR is <code>0</code> (1 bit). If they vary slightly, only the leading and trailing zeros and the variable mantissa bits are packed. On average, a 64-bit float compresses down to ~1.28 bytes per sample.</li>
+</ul>
+<hr class="divider" />
+<h2 id="3-spring-boot-3-micrometer-telemetry-engine">3. Spring Boot 3 &amp; Micrometer Telemetry Engine</h2>
+<p>In Spring Boot 3, observability underwent an architectural revolution. The legacy Spring Boot 2 Micrometer mechanisms were refactored into the unified <strong>Spring Boot 3 Observation API</strong> (<code>io.micrometer.observation.ObservationRegistry</code>).</p>
+<h3 id="the-hierarchy-of-meter-registries">The Hierarchy of Meter Registries</h3>
+<p>Micrometer acts as the &quot;SLF4J for metrics&quot;. Your application code instruments metrics against Micrometer abstractions, and Micrometer handles translating and formatting those metrics into registry-specific formats (Prometheus, Datadog, Influx, CloudWatch).</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">                            ┌─────────────────────────────────┐
+                            │    Spring Boot Application     │
+                            │   @Observed / MeterRegistry     │
+                            └────────────────┬────────────────┘
+                                             │
+                                             ▼
+                            ┌─────────────────────────────────┐
+                            │    CompositeMeterRegistry       │
+                            └────────┬───────────────┬────────┘
+                                     │               │
+                     ┌───────────────▼┐             ┌▼────────────────┐
+                     │ PrometheusMeter│             │ SimpleMeter      │
+                     │    Registry    │             │ Registry (Test)  │
+                     └───────┬────────┘             └─────────────────┘
+                             │
+                             ▼
+              ┌───────────────────────────────┐
+              │  /actuator/prometheus Output  │
+              │  Text 0.0.4 / OpenMetrics 1.0 │
+              └───────────────────────────────┘</div></code></pre>
+</div>
+<ol>
+<li><strong><code>MeterRegistry</code></strong>: The central factory and catalog for creating and looking up meters (<code>Counter</code>, <code>Gauge</code>, <code>Timer</code>, <code>DistributionSummary</code>).</li>
+<li><strong><code>CompositeMeterRegistry</code></strong>: Spring Boot auto-configures a composite registry that fans out metric recordings across all registered monitoring backends simultaneously.</li>
+<li><strong><code>PrometheusMeterRegistry</code></strong>: Translates internal meter structures into Prometheus text format (or OpenMetrics format). It uses a custom memory structure (<code>PrometheusRegistry</code>) optimized for generating the text payload on demand during <code>/actuator/prometheus</code> scrape execution.</li>
+</ol>
+<hr class="divider" />
+<h2 id="4-the-anatomy-of-actuator-prometheus-output">4. The Anatomy of <code>/actuator/prometheus</code> Output</h2>
+<p>When Prometheus issues an HTTP GET request to <code>/actuator/prometheus</code>, Spring Boot Actuator streams back a plain-text payload compliant with the Prometheus Exposition Format:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CODE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain"># HELP http_server_requests_seconds Duration of HTTP server request handling
+# TYPE http_server_requests_seconds summary
+http_server_requests_seconds{error=&quot;none&quot;,exception=&quot;none&quot;,method=&quot;GET&quot;,outcome=&quot;SUCCESS&quot;,status=&quot;200&quot;,uri=&quot;/api/orders/{id}&quot;,quantile=&quot;0.5&quot;} 0.0124
+http_server_requests_seconds{error=&quot;none&quot;,exception=&quot;none&quot;,method=&quot;GET&quot;,outcome=&quot;SUCCESS&quot;,status=&quot;200&quot;,uri=&quot;/api/orders/{id}&quot;,quantile=&quot;0.99&quot;} 0.1420
+http_server_requests_seconds_count{error=&quot;none&quot;,exception=&quot;none&quot;,method=&quot;GET&quot;,outcome=&quot;SUCCESS&quot;,status=&quot;200&quot;,uri=&quot;/api/orders/{id}&quot;} 45201.0
+http_server_requests_seconds_sum{error=&quot;none&quot;,exception=&quot;none&quot;,method=&quot;GET&quot;,outcome=&quot;SUCCESS&quot;,status=&quot;200&quot;,uri=&quot;/api/orders/{id}&quot;} 684.214
+# HELP jvm_memory_used_bytes The amount of used memory
+# TYPE jvm_memory_used_bytes gauge
+jvm_memory_used_bytes{area=&quot;heap&quot;,id=&quot;G1 Eden Space&quot;} 1.45892352E8
+jvm_memory_used_bytes{area=&quot;heap&quot;,id=&quot;G1 Old Gen&quot;} 4.12876800E8</div></code></pre>
+</div>
+<h3 id="key-elements-of-the-exposition-format">Key Elements of the Exposition Format:</h3>
+<ul>
+<li><strong><code># HELP &lt;metric_name&gt; &lt;doc_string&gt;</code></strong>: Describes what the metric measures.</li>
+<li><strong><code># TYPE &lt;metric_name&gt; &lt;type&gt;</code></strong>: Declares the metric type (<code>counter</code>, <code>gauge</code>, <code>summary</code>, or <code>histogram</code>). This tells the Prometheus parser how to handle resets and bucket boundaries.</li>
+<li><strong>Metric Name &amp; Labels (<code>key=&quot;value&quot;</code>)</strong>: The multi-dimensional identity of the time-series. In Prometheus TSDB, a unique combination of metric name and label key-value pairs constitutes an independent time series.</li>
+<li><strong>Sample Value</strong>: A 64-bit floating-point number, optionally followed by a timestamp (if omitted, Prometheus applies the scrape time).</li>
+</ul>
+<hr class="divider" />
+<h2 id="5-architectural-checklist-for-day-1">5. Architectural Checklist for Day 1</h2>
+<ul>
+<li>[x] <strong>Pull Scrape Architecture</strong>: Configured persistent HTTP Keep-Alive connections between Prometheus and Spring Boot to eliminate socket exhaustion.</li>
+<li>[x] <strong>Prometheus TSDB Awareness</strong>: Understood in-memory head chunks, WAL disk writes, and 2-hour block compaction cycles.</li>
+<li>[x] <strong>Gorilla Compression Mechanics</strong>: Mastered delta-of-delta timestamp and XOR float bit-packing fundamentals.</li>
+<li>[x] <strong>Micrometer 1.12+ Hierarchy</strong>: Clarified the roles of <code>CompositeMeterRegistry</code>, <code>PrometheusMeterRegistry</code>, and the Spring Boot 3 Observation API.</li>
+</ul>
+</section><section id="day-02-micrometer-primitives-and-jvm-instrumentation" class="chapter-container">
+<h1 id="day-02-micrometer-primitives-deep-jvm-container-instrumentation" class="chapter-title">Day 02: Micrometer Primitives &amp; Deep JVM/Container Instrumentation</h1>
+<p>In enterprise microservices, telemetry is only as trustworthy as the instrumentation primitives used to record it. Choosing the wrong primitive—such as using a <code>Gauge</code> where a <code>Counter</code> is required, or failing to understand the memory footprint of Micrometer&#x27;s internal data structures—can distort metrics or induce heap memory leaks.</p>
+<p>This chapter analyzes the four core Micrometer primitives, their thread-safe concurrency models under high throughput, the Spring Boot 3 Observation API, and how to monitor the core engines of enterprise Java: the JVM Garbage Collector, thread pools, and HikariCP database connections.</p>
+<hr class="divider" />
+<h2 id="1-the-four-core-micrometer-primitives">1. The Four Core Micrometer Primitives</h2>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                    MICROMETER METER TAXONOMY                                       |
++----------------------------------------------------------------------------------------------------+
+
+  PRIMITIVE             CONCURRENCY MODEL        SEMANTICS                   TYPICAL USE CASE
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  Counter               Atomic / LongAdder       Monotonically increasing    Total requests, order
+                                                 cumulative count            completions, retry attempts
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  Gauge                 WeakReference / Supplier Sampled instantaneous       Active threads, queue depth,
+                                                 state (can rise and fall)   HikariCP leased connections
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  Timer                 Histogram buckets +      Latency duration + event    HTTP request duration,
+                        DoubleAdder sum &amp; count  count distribution          downstream REST/gRPC calls
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  DistributionSummary   Histogram buckets +      Non-time value event        HTTP payload size (bytes),
+                        DoubleAdder sum &amp; count  distribution                batch item counts</div></code></pre>
+</div>
+<h3 id="1-1-counter-monotonic-progression">1.1 Counter: Monotonic Progression</h3>
+<p>A <code>Counter</code> records a single numerical value that only ever increases or resets to zero upon microservice restart.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// Production Counter Registration</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-type">Counter</span> orderCounter = <span class="tok-type">Counter</span>.<span class="tok-method">builder</span>(<span class="tok-string">&quot;ecommerce_orders_placed_total&quot;</span>)</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">    .<span class="tok-method">description</span>(<span class="tok-string">&quot;Cumulative count of successfully submitted customer orders&quot;</span>)</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    .<span class="tok-method">tag</span>(<span class="tok-string">&quot;payment_type&quot;</span>, <span class="tok-string">&quot;credit_card&quot;</span>)</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    .<span class="tok-method">tag</span>(<span class="tok-string">&quot;tier&quot;</span>, <span class="tok-string">&quot;enterprise&quot;</span>)</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    .<span class="tok-method">register</span>(meterRegistry);</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"><span class="tok-comment">// High-frequency increment (Thread-safe, non-blocking)</span></span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">orderCounter.<span class="tok-method">increment</span>();</span></div></code></pre>
+</div>
+<h4>Concurrency Mechanics: Why <code>LongAdder</code> Trumps <code>AtomicLong</code></h4>
+<p>Under the hood, Micrometer&#x27;s Prometheus implementation avoids <code>AtomicLong.compareAndSet()</code> loops because under high thread contention (e.g., 200 concurrent worker threads processing orders), CAS loops trigger CPU cache line bouncing across L1/L2 caches.</p>
+<p>Instead, Micrometer uses <code>java.util.concurrent.atomic.LongAdder</code> (or <code>DoubleAdder</code>), maintaining a cellular array of counters that strip down contention: each thread mutates its hash-assigned cell. The total count is only aggregated when Prometheus issues a scrape!</p>
+<hr class="divider" />
+<h3 id="1-2-gauge-instantaneous-state-memory-lifecycles">1.2 Gauge: Instantaneous State &amp; Memory Lifecycles</h3>
+<p>A <code>Gauge</code> measures an instantaneous value that can go up or down. Unlike counters, a gauge does not record history; it samples current state at scrape time.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// Correct Gauge Registration using WeakReference supplier</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">Queue</span>&lt;<span class="tok-type">OrderTask</span>&gt; dispatchQueue = <span class="tok-keyword">new</span> <span class="tok-type">ConcurrentLinkedQueue</span>&lt;&gt;();</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-annotation">@PostConstruct</span></span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">initGauges</span>() {</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    <span class="tok-type">Gauge</span>.<span class="tok-method">builder</span>(<span class="tok-string">&quot;dispatch_queue_pending_items&quot;</span>, dispatchQueue, <span class="tok-type">Queue</span><span class="tok-operator">::</span>size)</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        .<span class="tok-method">description</span>(<span class="tok-string">&quot;Current backlog of order tasks awaiting dispatch&quot;</span>)</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        .<span class="tok-method">tag</span>(<span class="tok-string">&quot;queue_name&quot;</span>, <span class="tok-string">&quot;orders&quot;</span>)</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">        .<span class="tok-method">register</span>(meterRegistry);</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">}</span></div></code></pre>
+</div>
+<h4>The WeakReference Mechanism in Micrometer Gauges</h4>
+<p>Notice that <code>Gauge.builder(name, obj, func)</code> takes an object reference (<code>dispatchQueue</code>). Micrometer holds a <strong><code>WeakReference</code></strong> to this target object by default!</p>
+<ul>
+<li>If the monitored object is garbage collected, the Gauge automatically returns <code>Double.NaN</code> and deregisters from the meter registry.</li>
+<li><strong>The Pitfall</strong>: Never pass a transient lambda capturing an ephemeral object to a gauge, or the object might be prematurely collected, turning your metric to <code>NaN</code>!</li>
+</ul>
+<hr class="divider" />
+<h3 id="1-3-timer-latency-event-frequency">1.3 Timer: Latency &amp; Event Frequency</h3>
+<p>A <code>Timer</code> measures both the rate of occurrences and the duration of events. In a pull architecture, a timer exposes multiple time-series:</p>
+<ul>
+<li><code>&lt;name&gt;_count</code>: Total number of timed events.</li>
+<li><code>&lt;name&gt;_sum</code>: Cumulative time spent across all events (in seconds).</li>
+<li><code>&lt;name&gt;_max</code>: Maximum recorded latency within the current decay ring-buffer window.</li>
+<li><code>&lt;name&gt;_bucket</code>: Histogram distribution buckets (when enabled).</li>
+</ul>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-type">Timer</span> paymentTimer = <span class="tok-type">Timer</span>.<span class="tok-method">builder</span>(<span class="tok-string">&quot;payment_processing_duration_seconds&quot;</span>)</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">    .<span class="tok-method">description</span>(<span class="tok-string">&quot;Latency distribution of downstream payment gateway calls&quot;</span>)</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">    .<span class="tok-method">tag</span>(<span class="tok-string">&quot;gateway&quot;</span>, <span class="tok-string">&quot;stripe&quot;</span>)</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    .<span class="tok-method">publishPercentileHistogram</span>(<span class="tok-literal">true</span>) <span class="tok-comment">// Generates Prometheus histogram buckets</span></span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    .<span class="tok-method">serviceLevelObjectives</span>(</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        <span class="tok-type">Duration</span>.<span class="tok-method">ofMillis</span>(<span class="tok-number">50</span>),</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        <span class="tok-type">Duration</span>.<span class="tok-method">ofMillis</span>(<span class="tok-number">100</span>),</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        <span class="tok-type">Duration</span>.<span class="tok-method">ofMillis</span>(<span class="tok-number">250</span>),</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">        <span class="tok-type">Duration</span>.<span class="tok-method">ofMillis</span>(<span class="tok-number">500</span>),</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        <span class="tok-type">Duration</span>.<span class="tok-method">ofSeconds</span>(<span class="tok-number">1</span>)</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    )</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    .<span class="tok-method">register</span>(meterRegistry);</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content"><span class="tok-comment">// Recording execution with lambda helper</span></span></div><div class="code-line"><span class="line-num">15</span><span class="line-content"><span class="tok-type">PaymentResult</span> result = paymentTimer.<span class="tok-keyword">record</span>(() <span class="tok-operator">-&gt;</span> paymentClient.<span class="tok-method">charge</span>(request));</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="1-4-distributionsummary-payload-sizing-batch-densities">1.4 DistributionSummary: Payload Sizing &amp; Batch Densities</h3>
+<p>When tracking values that are not durations (e.g., JSON request size in bytes, or the number of items inside an incoming shopping cart), use a <code>DistributionSummary</code>:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-type">DistributionSummary</span> payloadSummary = <span class="tok-type">DistributionSummary</span>.<span class="tok-method">builder</span>(<span class="tok-string">&quot;http_request_payload_size_bytes&quot;</span>)</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">    .<span class="tok-method">description</span>(<span class="tok-string">&quot;Distribution of incoming payload byte lengths&quot;</span>)</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">    .<span class="tok-method">baseUnit</span>(<span class="tok-string">&quot;bytes&quot;</span>)</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    .<span class="tok-method">sla</span>(<span class="tok-number">1024</span>, <span class="tok-number">10240</span>, <span class="tok-number">51200</span>, <span class="tok-number">1048576</span>) <span class="tok-comment">// 1KB, 10KB, 50KB, 1MB boundaries</span></span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    .<span class="tok-method">register</span>(meterRegistry);</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">payloadSummary.<span class="tok-keyword">record</span>(requestPayload.length);</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-spring-boot-3-observation-api">2. Spring Boot 3 Observation API</h2>
+<p>Spring Boot 3 introduced the <strong>Observation API</strong> (<code>io.micrometer.observation.ObservationRegistry</code>), creating a unified facade for metrics, distributed tracing (via Brave or OpenTelemetry), and logging spans.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">                              ┌───────────────────────────────┐
+                              │     ObservationRegistry       │
+                              └──────────────┬────────────────┘
+                                             │
+                       ┌─────────────────────┴─────────────────────┐
+                       ▼                                           ▼
+          ┌─────────────────────────┐                 ┌─────────────────────────┐
+          │   ObservationHandler    │                 │   ObservationHandler    │
+          │     (Metrics Bridge)    │                 │     (Tracing Bridge)    │
+          └────────────┬────────────┘                 └────────────┬────────────┘
+                       │                                           │
+                       ▼                                           ▼
+             Micrometer Meters                          B3 / W3C Trace Spans
+             (/actuator/prometheus)                     (Tempo / Jaeger / OTel)</div></code></pre>
+</div>
+<h3 id="declarative-instrumentation-with-observed">Declarative Instrumentation with <code>@Observed</code></h3>
+<p>Instead of manually injecting <code>MeterRegistry</code> and wrapping blocks in boilerplate <code>record()</code> calls, Spring Boot 3 provides <code>@Observed</code>:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-annotation">@Service</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">OrderFulfillmentService</span> {</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    <span class="tok-annotation">@Observed</span>(</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">        name = <span class="tok-string">&quot;order.fulfillment&quot;</span>,</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        contextualName = <span class="tok-string">&quot;process-order-fulfillment&quot;</span>,</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        lowCardinalityKeyValues = {<span class="tok-string">&quot;channel&quot;</span>, <span class="tok-string">&quot;web&quot;</span>, <span class="tok-string">&quot;priority&quot;</span>, <span class="tok-string">&quot;standard&quot;</span>}</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    )</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">FulfillmentResult</span> <span class="tok-method">fulfillOrder</span>(<span class="tok-type">Order</span> order) {</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        <span class="tok-comment">// Business logic execution</span></span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        <span class="tok-keyword">return</span> <span class="tok-method">executeFulfillment</span>(order);</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">}</span></div></code></pre>
+</div>
+<p>When <code>@Observed</code> executes:</p>
+<ol>
+<li>It starts a new observation lifecycle (<code>start</code>, <code>stop</code>, <code>error</code>).</li>
+<li>It emits timer metrics (<code>order_fulfillment_duration_seconds</code>).</li>
+<li>If Micrometer Tracing is on the classpath, it creates an OpenTelemetry span with matching trace and span IDs!</li>
+</ol>
+<hr class="divider" />
+<h2 id="3-jvm-telemetry-deep-dive">3. JVM Telemetry Deep Dive</h2>
+<p>Spring Boot Actuator auto-configures critical JVM binders (<code>JvmGcMetrics</code>, <code>JvmMemoryMetrics</code>, <code>JvmThreadMetrics</code>). A Principal SRE must know exactly what to look for when triaging production incidents.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                    KEY JVM METRICS IN PROMETHEUS                                   |
++----------------------------------------------------------------------------------------------------+
+
+  PROMETHEUS METRIC               TYPE    SIGNIFICANCE &amp; FAILURE THRESHOLD
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  jvm_gc_pause_seconds_sum        Timer   Total time spent in STW (Stop-The-World) garbage collection.
+                                          Spikes here directly inflate p99 request latency.
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  jvm_memory_used_bytes           Gauge   Active memory consumption per memory pool:
+                                          - area=&quot;heap&quot;, id=&quot;G1 Old Gen&quot; (Sustained rise indicates leak)
+                                          - area=&quot;nonheap&quot;, id=&quot;Metaspace&quot; (Dynamic classloader leak)
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  jvm_threads_live_threads        Gauge   Count of active platform threads. Rapid linear growth
+                                          reveals unbounded executor thread leaks.
+  ────────────────────────────────────────────────────────────────────────────────────────────────────
+  jvm_threads_states_threads      Gauge   Thread state breakdown (RUNNABLE, WAITING, BLOCKED, TIMED_WAITING).
+                                          High BLOCKED threads indicate synchronized lock contention.</div></code></pre>
+</div>
+<h3 id="triaging-g1gc-stw-pauses-via-promql">Triaging G1GC STW Pauses via PromQL</h3>
+<p>To compute the percentage of time a microservice spends frozen in garbage collection:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># Percentage of CPU time spent in GC Stop-The-World pauses over 5 minutes</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">(rate(jvm_gc_pause_seconds_sum[5m]) / 5) * 100</span></div></code></pre>
+</div>
+<p>If this value exceeds 5%, the JVM is experiencing severe GC pressure, risking timeout cascades.</p>
+<hr class="divider" />
+<h2 id="4-hikaricp-connection-pool-telemetry">4. HikariCP Connection Pool Telemetry</h2>
+<p>Database connection pool exhaustion is one of the most common causes of microservice outages. HikariCP provides out-of-the-box Micrometer metrics when <code>spring.datasource.hikari.register-mbeans=true</code> or when integrated with Actuator.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                      HIKARICP POOL METRICS                                         |
++----------------------------------------------------------------------------------------------------+
+
+  METRIC                                  SEMANTIC MEANING
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  hikaricp_connections_active             Connections currently leased by active database queries
+  hikaricp_connections_idle               Available connections ready in the pool
+  hikaricp_connections_pending            Threads blocked waiting to lease a connection (DANGER ZONE!)
+  hikaricp_connections_timeout_total      Count of queries that threw SQLTimeoutException waiting for pool
+  hikaricp_connections_acquire_seconds    Duration threads spent waiting to acquire a connection from pool</div></code></pre>
+</div>
+<h3 id="hikaricp-pool-saturation-promql-formula">HikariCP Pool Saturation PromQL Formula:</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># Pool Saturation Ratio (1.0 = 100% capacity leased)</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">hikaricp_connections_active{pool=&quot;HikariPool-1&quot;} </span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">/ </span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">(hikaricp_connections_active{pool=&quot;HikariPool-1&quot;} + hikaricp_connections_idle{pool=&quot;HikariPool-1&quot;})</span></div></code></pre>
+</div>
+<p>When <code>hikaricp_connections_pending &gt; 0</code> persists for more than 5 seconds, downstream queries are queueing, and timeouts are imminent.</p>
+</section><section id="day-03-empirical-disasters-cardinality-and-quantile-fallacy" class="chapter-container">
+<h1 id="day-03-empirical-observability-disasters-production-defenses" class="chapter-title">Day 03: Empirical Observability Disasters &amp; Production Defenses</h1>
+<p>In production engineering, the monitoring system must never become the cause of an outage. Yet across the industry, poorly engineered metrics instrumentation is one of the leading triggers for JVM OutOfMemoryErrors, scraper timeouts, and Prometheus TSDB server crashloops.</p>
+<p>This chapter empirically dissects the three most catastrophic observability anti-patterns encountered in enterprise Spring Boot microservices, demonstrating the broken code, the exact runtime failure profile, and the Staff-level production remedies.</p>
+<hr class="divider" />
+<h2 id="disaster-1-the-cardinality-explosion-meltdown">Disaster 1: The Cardinality Explosion Meltdown</h2>
+<h3 id="the-anti-pattern-unbounded-dynamic-values-in-metric-tags">🔴 The Anti-Pattern: Unbounded Dynamic Values in Metric Tags</h3>
+<p>A software engineer is tasked with tracking user checkout attempts. To make queries searchable by individual users and transactions, they inject dynamic attributes directly into Micrometer tags:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-annotation">@RestController</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-annotation">@RequestMapping</span>(<span class="tok-string">&quot;/api/orders&quot;</span>)</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ToxicOrderController</span> {</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">MeterRegistry</span> meterRegistry;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">ToxicOrderController</span>(<span class="tok-type">MeterRegistry</span> meterRegistry) {</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        <span class="tok-keyword">this</span>.meterRegistry = meterRegistry;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    <span class="tok-annotation">@PostMapping</span>(<span class="tok-string">&quot;/checkout&quot;</span>)</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">ResponseEntity</span>&lt;<span class="tok-type">String</span>&gt; <span class="tok-method">checkout</span>(</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">            <span class="tok-annotation">@RequestHeader</span>(<span class="tok-string">&quot;X-User-Id&quot;</span>) <span class="tok-type">String</span> userId,</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">            <span class="tok-annotation">@RequestParam</span>(<span class="tok-string">&quot;orderUuid&quot;</span>) <span class="tok-type">String</span> orderUuid,</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">            <span class="tok-annotation">@RequestBody</span> <span class="tok-type">OrderRequest</span> request) {</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">        <span class="tok-comment">// 🔴 ANTI-PATTERN: Tagging metrics with high-cardinality unbounded keys!</span></span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">        <span class="tok-comment">// Every unique userId and orderUuid generates a BRAND NEW Prometheus time-series!</span></span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        meterRegistry.<span class="tok-method">counter</span>(<span class="tok-string">&quot;ecommerce_checkout_events_total&quot;</span>,</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">                <span class="tok-string">&quot;user_id&quot;</span>, userId,             <span class="tok-comment">// Cardinality: 10,000,000 unique users</span></span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">                <span class="tok-string">&quot;order_uuid&quot;</span>, orderUuid,       <span class="tok-comment">// Cardinality: 50,000,000 unique UUIDs</span></span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">                <span class="tok-string">&quot;payment_method&quot;</span>, request.<span class="tok-method">getPaymentMethod</span>())</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">            .<span class="tok-method">increment</span>();</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">        <span class="tok-keyword">return</span> <span class="tok-type">ResponseEntity</span>.<span class="tok-method">ok</span>(<span class="tok-string">&quot;Order processed&quot;</span>);</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-disaster-tsdb-memory-exhaustion-scrape-timeout-cascade">🚨 The Disaster: TSDB Memory Exhaustion &amp; Scrape Timeout Cascade</h3>
+<p>Within two hours of deployment during morning peak traffic (15,000 requests/sec):</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                    CARDINALITY EXPLOSION DISASTER                                  |
++----------------------------------------------------------------------------------------------------+
+
+  Active Time Series in Prometheus:
+  10:00 AM:      25,000 series   (Prometheus RAM: 1.2 GB)
+  10:30 AM:     650,000 series   (Prometheus RAM: 8.4 GB)
+  11:00 AM:   4,800,000 series   (Prometheus RAM: 34.2 GB ──► OOMKilled by Linux Kernel!)
+
+  Spring Boot Microservice Pod:
+  - Prometheus /actuator/prometheus payload size balloons from 180 KB to 142 MB!
+  - String serialization in PrometheusMeterRegistry consumes 1.8 GB of JVM Eden Space per scrape.
+  - Full GC pauses spike to 4,800ms (Stop-The-World).
+  
+  Prometheus Scrape Error Log:
+  level=warn ts=2026-10-06T10:45:12Z caller=scrape.go:1280 msg=&quot;Scrape timed out&quot;
+    target=&quot;http://10.244.3.45:8080/actuator/prometheus&quot; duration=10.002s
+    err=&quot;context deadline exceeded&quot;
+
+  Alertmanager Storm:
+  - 45 alerts fire simultaneously: &quot;OrderServiceDown&quot;, &quot;InstanceDown&quot;, &quot;TargetDown&quot;.
+  - Prometheus restarts every 4 minutes due to OOMKilled (Exit Code 137).</div></code></pre>
+</div>
+<h4>Why Did This Happen?</h4>
+<p>In Prometheus TSDB, every unique combination of metric name and label key-value pairs creates a completely independent <strong>Time-Series entry</strong> in the head chunk inverted index.</p>
+<p>When 10 million distinct users checkout, Spring Boot&#x27;s internal <code>ConcurrentHashMap</code> in <code>MeterRegistry</code> holds 10 million distinct <code>Meter</code> instances, and Prometheus TSDB allocates 10 million chunk postings. Scrape payloads expand beyond network MTU, causing scrape timeouts and catastrophic memory exhaustion.</p>
+<hr class="divider" />
+<h3 id="the-production-remedy-low-cardinality-keys-defensive-meterfilters">🟢 The Production Remedy: Low-Cardinality Keys &amp; Defensive MeterFilters</h3>
+<p>Metric tags must <strong>strictly represent bounded finite sets</strong> (e.g., HTTP status code, country code, payment method enum). Unbounded identifiers belong in distributed tracing spans (OpenTelemetry/Tempo), not Prometheus metrics.</p>
+<p>Furthermore, production platforms must enforce defensive <code>MeterFilter</code> rules to reject rogue tags automatically.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.example.orderservice.config;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> io.micrometer.core.instrument.<span class="tok-type">Meter</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> io.micrometer.core.instrument.config.<span class="tok-type">MeterFilter</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content"><span class="tok-keyword">import</span> io.micrometer.core.instrument.config.<span class="tok-type">MeterFilterReply</span>;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Bean</span>;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.context.annotation.<span class="tok-type">Configuration</span>;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-keyword">import</span> java.util.<span class="tok-type">Set</span>;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content"><span class="tok-annotation">@Configuration</span></span></div><div class="code-line"><span class="line-num">12</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ObservabilityHardeningConfig</span> {</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">static</span> <span class="tok-keyword">final</span> <span class="tok-type">Set</span>&lt;<span class="tok-type">String</span>&gt; <span class="tok-type">FORBIDDEN_HIGH_CARDINALITY_TAGS</span> = <span class="tok-type">Set</span>.<span class="tok-method">of</span>(</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        <span class="tok-string">&quot;user_id&quot;</span>, <span class="tok-string">&quot;userId&quot;</span>, <span class="tok-string">&quot;order_uuid&quot;</span>, <span class="tok-string">&quot;orderId&quot;</span>, <span class="tok-string">&quot;email&quot;</span>, <span class="tok-string">&quot;credit_card&quot;</span>, <span class="tok-string">&quot;token&quot;</span></span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    );</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    <span class="tok-comment">/**</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">     * 1. Defense-in-Depth: MeterFilter Deny Rule</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">     * Completely strips or rejects meters containing forbidden high-cardinality tags.</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">     */</span></span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">    <span class="tok-annotation">@Bean</span></span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">MeterFilter</span> <span class="tok-method">highCardinalityTagDenyFilter</span>() {</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">        <span class="tok-keyword">return</span> <span class="tok-keyword">new</span> <span class="tok-type">MeterFilter</span>() {</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">            <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">            <span class="tok-keyword">public</span> <span class="tok-type">MeterFilterReply</span> <span class="tok-method">accept</span>(<span class="tok-type">Meter</span>.<span class="tok-type">Id</span> id) {</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">                <span class="tok-keyword">for</span> (<span class="tok-keyword">var</span> tag : id.<span class="tok-method">getTags</span>()) {</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">                    <span class="tok-keyword">if</span> (<span class="tok-type">FORBIDDEN_HIGH_CARDINALITY_TAGS</span>.<span class="tok-method">contains</span>(tag.<span class="tok-method">getKey</span>())) {</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">                        <span class="tok-comment">// Log a warning in dev, reject in production</span></span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">                        <span class="tok-keyword">return</span> <span class="tok-type">MeterFilterReply</span>.<span class="tok-type">DENY</span>;</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">                    }</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">                }</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">                <span class="tok-keyword">return</span> <span class="tok-type">MeterFilterReply</span>.<span class="tok-type">NEUTRAL</span>;</span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">            }</span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">        };</span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">38</span><span class="line-content">    <span class="tok-comment">/**</span></div><div class="code-line"><span class="line-num">39</span><span class="line-content">     * 2. Circuit Breaker for Metric Series: Maximum Allowable Tags Guard</span></div><div class="code-line"><span class="line-num">40</span><span class="line-content">     * Restricts any metric name to a strict ceiling of distinct tag combinations.</span></div><div class="code-line"><span class="line-num">41</span><span class="line-content">     * Prevents unexpected traffic patterns from blowing up TSDB memory.</span></div><div class="code-line"><span class="line-num">42</span><span class="line-content">     */</span></span></div><div class="code-line"><span class="line-num">43</span><span class="line-content">    <span class="tok-annotation">@Bean</span></span></div><div class="code-line"><span class="line-num">44</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">MeterFilter</span> <span class="tok-method">tagCardinalityCeilingFilter</span>() {</span></div><div class="code-line"><span class="line-num">45</span><span class="line-content">        <span class="tok-keyword">return</span> <span class="tok-type">MeterFilter</span>.<span class="tok-method">maximumAllowableTags</span>(</span></div><div class="code-line"><span class="line-num">46</span><span class="line-content">            <span class="tok-string">&quot;ecommerce_checkout_events_total&quot;</span>,</span></div><div class="code-line"><span class="line-num">47</span><span class="line-content">            <span class="tok-string">&quot;payment_method&quot;</span>,</span></div><div class="code-line"><span class="line-num">48</span><span class="line-content">            <span class="tok-number">10</span>, <span class="tok-comment">// Maximum of 10 distinct payment methods allowed</span></span></div><div class="code-line"><span class="line-num">49</span><span class="line-content">            <span class="tok-type">MeterFilter</span>.<span class="tok-method">deny</span>()</span></div><div class="code-line"><span class="line-num">50</span><span class="line-content">        );</span></div><div class="code-line"><span class="line-num">51</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">52</span><span class="line-content">}</span></div></code></pre>
+</div>
+<p>And in the business controller, tag only by bounded categories:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// 🟢 FIXED: Low-cardinality bounded enumeration</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">meterRegistry.<span class="tok-method">counter</span>(<span class="tok-string">&quot;ecommerce_checkout_events_total&quot;</span>,</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">        <span class="tok-string">&quot;payment_method&quot;</span>, request.<span class="tok-method">getPaymentMethod</span>().<span class="tok-method">name</span>().<span class="tok-method">toLowerCase</span>(),</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">        <span class="tok-string">&quot;customer_tier&quot;</span>, request.<span class="tok-method">isVip</span>() ? <span class="tok-string">&quot;vip&quot;</span> : <span class="tok-string">&quot;standard&quot;</span>)</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    .<span class="tok-method">increment</span>();</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="disaster-2-the-client-side-quantile-aggregation-fallacy">Disaster 2: The Client-Side Quantile Aggregation Fallacy</h2>
+<h3 id="the-anti-pattern-aggregating-pre-computed-client-percentiles">🔴 The Anti-Pattern: Aggregating Pre-Computed Client Percentiles</h3>
+<p>A team wants to visualize the 99th percentile (p99) latency of their microservice across a Kubernetes cluster of 10 pods. They configure Micrometer to publish client-side percentiles and query them with <code>avg()</code> in Grafana:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// In application.yml:</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">management:</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  metrics:</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    distribution:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">      percentiles:</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        http.server.requests: <span class="tok-number">0.50</span>, <span class="tok-number">0.95</span>, <span class="tok-number">0.99</span></span></div></code></pre>
+</div>
+<p>And in Grafana, the engineer writes this PromQL expression:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># 🔴 ANTI-PATTERN: Taking the average or max of pre-computed quantiles!</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">avg(http_server_requests_seconds{quantile=&quot;0.99&quot;, uri=&quot;/api/orders/{id}&quot;})</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-disaster-the-mathematical-illusion-concealing-10-second-latency-cliffs">🚨 The Disaster: The Mathematical Illusion Concealing 10-Second Latency Cliffs</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                               THE QUANTILE AGGREGATION FALLACY                                     |
++----------------------------------------------------------------------------------------------------+
+
+  CLUSTER TRAFFIC PROFILE ACROSS 3 PODS:
+  ┌──────────┬────────────────────────────┬───────────────────┬────────────────────────────────────┐
+  │ Pod      │ Request Volume             │ Actual p99 Latency│ Client Tag: quantile=&quot;0.99&quot;        │
+  ├──────────┼────────────────────────────┼───────────────────┼────────────────────────────────────┤
+  │ Pod A    │ 10,000 req/sec (Normal)    │ 35 ms             │ 0.035                              │
+  │ Pod B    │ 10,000 req/sec (Normal)    │ 40 ms             │ 0.040                              │
+  │ Pod C    │    100 req/sec (Stuck lock)│ 12,000 ms (12s)   │ 12.000                             │
+  └──────────┴────────────────────────────┴───────────────────┴────────────────────────────────────┘
+
+  PROMETHEUS avg() CALCULATION:
+  avg(0.035, 0.040, 12.000) = 4.025 seconds.
+  
+  EVEN WORSE: If 9 pods handle 10k req/s at 30ms, and 1 pod handles 10k req/s at 10s:
+  avg(9 * 0.030 + 10.0) / 10 = 1.02 seconds.
+  
+  REALITY: 1,000 real customers experienced 10-second timeouts, but the Grafana dashboard
+  smoothed the error out because percentiles CANNOT be averaged!</div></code></pre>
+</div>
+<h4>The Mathematical Proof:</h4>
+<p>A percentile is a rank-ordered statistical boundary. The 99th percentile of subset <span class="math">A</span> and the 99th percentile of subset <span class="math">B</span> cannot be combined using addition or division because:</p>
+<p><span class="math">$\text{Percentile}(A \cup B) \neq \frac{\text{Percentile}(A) + \text{Percentile}(B)}{2}</span>$</p>
+<p>Taking an average of percentiles discards request weighting and sample distribution, producing mathematically meaningless numbers.</p>
+<hr class="divider" />
+<h3 id="the-production-remedy-server-side-prometheus-histogram-buckets">🟢 The Production Remedy: Server-Side Prometheus Histogram Buckets</h3>
+<p>Instead of computing quantiles client-side inside each Java pod, configure Spring Boot to publish <strong>cumulative histogram buckets (<code>le</code> tags)</strong>. Prometheus can then aggregate buckets across any number of pods and compute the true global quantile using <code>histogram_quantile()</code>!</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># 🟢 PRODUCTION REMEDY: Enable Server-Side Histogram Buckets</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">management:</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  metrics:</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    distribution:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">      percentiles-histogram:</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        http.server.requests: true</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">      slo:</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        http.server.requests: 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2s, 5s</span></div></code></pre>
+</div>
+<p>Now, in Prometheus <code>/actuator/prometheus</code>, Spring Boot emits:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CODE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">http_server_requests_seconds_bucket{le=&quot;0.01&quot;, uri=&quot;/api/orders/{id}&quot;} 4210
+http_server_requests_seconds_bucket{le=&quot;0.05&quot;, uri=&quot;/api/orders/{id}&quot;} 18450
+http_server_requests_seconds_bucket{le=&quot;0.5&quot;,  uri=&quot;/api/orders/{id}&quot;} 21000
+http_server_requests_seconds_bucket{le=&quot;+Inf&quot;, uri=&quot;/api/orders/{id}&quot;} 21050</div></code></pre>
+</div>
+<p>And in Grafana, the Staff-level PromQL query is:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># 🟢 TRUE CLUSTER-WIDE p99 LATENCY ACROSS ALL REPLICAS:</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">histogram_quantile(</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  0.99,</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">  sum(rate(http_server_requests_seconds_bucket{uri=&quot;/api/orders/{id}&quot;}[5m])) by (le)</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">)</span></div></code></pre>
+</div>
+<p>This aggregates all bucket counts across all pods before calculating the rank boundary, correctly reflecting true customer experience regardless of how pods are scheduled or weighted!</p>
+<hr class="divider" />
+<h2 id="disaster-3-synchronous-blocking-gauge-scrape-freeze">Disaster 3: Synchronous Blocking Gauge Scrape Freeze</h2>
+<h3 id="the-anti-pattern-querying-remote-i-o-inside-gauge-callback">🔴 The Anti-Pattern: Querying Remote I/O Inside Gauge Callback</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ToxicExternalHealthGauge</span> {</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">RestTemplate</span> restTemplate;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">ToxicExternalHealthGauge</span>(<span class="tok-type">MeterRegistry</span> registry, <span class="tok-type">RestTemplate</span> restTemplate) {</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        <span class="tok-keyword">this</span>.restTemplate = restTemplate;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">        <span class="tok-comment">// 🔴 ANTI-PATTERN: Calling synchronous network I/O inside Gauge supplier!</span></span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        <span class="tok-comment">// Every Prometheus scrape executes this lambda synchronously!</span></span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        <span class="tok-type">Gauge</span>.<span class="tok-method">builder</span>(<span class="tok-string">&quot;payment_gateway_partner_balance&quot;</span>, <span class="tok-keyword">this</span>, <span class="tok-type">ToxicExternalHealthGauge</span><span class="tok-operator">::</span>fetchPartnerBalance)</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">            .<span class="tok-method">register</span>(registry);</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">double</span> <span class="tok-method">fetchPartnerBalance</span>() {</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">        <span class="tok-comment">// Blocks the Actuator HTTP thread on external network call!</span></span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">        <span class="tok-type">Double</span> balance = restTemplate.<span class="tok-method">getForObject</span>(<span class="tok-string">&quot;https://partner-bank.internal/balance&quot;</span>, <span class="tok-type">Double</span>.<span class="tok-keyword">class</span>);</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">        <span class="tok-keyword">return</span> balance <span class="tok-operator">!=</span> <span class="tok-literal">null</span> ? balance : <span class="tok-number">0.0</span>;</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-disaster-scrape-thread-starvation-liveness-probe-eviction">🚨 The Disaster: Scrape Thread Starvation &amp; Liveness Probe Eviction</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CODE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">Scrape Execution Timeline:
+00.00s: Prometheus scraper calls GET /actuator/prometheus
+00.01s: Actuator iterates registered meters.
+00.02s: ToxicExternalHealthGauge triggers fetchPartnerBalance().
+        Partner bank is slow / experiencing 10-second timeout.
+10.02s: HTTP scrape exceeds Prometheus scrape_timeout (10s).
+10.03s: Prometheus terminates connection, increments scrape_timeout_total, sets up=0.
+10.04s: Kubernetes kubelet liveness probe hits /actuator/health;
+        Tomcat worker thread pool is exhausted waiting for blocking gauges!
+        Pod fails health check -&gt; Kubernetes restarts the container!</div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-production-remedy-decoupled-scheduled-asynchronous-sampling">🟢 The Production Remedy: Decoupled Scheduled Asynchronous Sampling</h3>
+<p>Never perform network I/O or heavy computation inside a Gauge supplier. Gauge suppliers must read from in-memory primitives (<code>AtomicReference</code>, <code>AtomicLong</code>, <code>volatile</code>). Use an isolated background scheduled thread to update the sampled value:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">JAVA 21</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ResilientExternalHealthGauge</span> {</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">AtomicDouble</span> cachedBalance = <span class="tok-keyword">new</span> <span class="tok-type">AtomicDouble</span>(<span class="tok-number">0.0</span>);</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    <span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-type">RestClient</span> restClient;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-type">ResilientExternalHealthGauge</span>(<span class="tok-type">MeterRegistry</span> registry, <span class="tok-type">RestClient</span>.<span class="tok-type">Builder</span> clientBuilder) {</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        <span class="tok-keyword">this</span>.restClient = clientBuilder.<span class="tok-method">baseUrl</span>(<span class="tok-string">&quot;https://partner-bank.internal&quot;</span>).<span class="tok-method">build</span>();</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        <span class="tok-comment">// 🟢 FIXED: Gauge reads instant in-memory atomic reference. O(1) nano-second cost!</span></span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        <span class="tok-type">Gauge</span>.<span class="tok-method">builder</span>(<span class="tok-string">&quot;payment_gateway_partner_balance&quot;</span>, cachedBalance, <span class="tok-type">AtomicDouble</span><span class="tok-operator">::</span>get)</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">            .<span class="tok-method">description</span>(<span class="tok-string">&quot;Cached partner bank credit balance&quot;</span>)</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">            .<span class="tok-method">register</span>(registry);</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">    <span class="tok-comment">// Decoupled background poller with strict timeout</span></span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">    <span class="tok-annotation">@Scheduled</span>(fixedRate = <span class="tok-number">30_000</span>, initialDelay = <span class="tok-number">5_000</span>)</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">refreshBalanceAsync</span>() {</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        <span class="tok-keyword">try</span> {</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">            <span class="tok-type">Double</span> balance = restClient.<span class="tok-method">get</span>()</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">                .<span class="tok-method">uri</span>(<span class="tok-string">&quot;/balance&quot;</span>)</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">                .<span class="tok-method">retrieve</span>()</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">                .<span class="tok-method">body</span>(<span class="tok-type">Double</span>.<span class="tok-keyword">class</span>);</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">            <span class="tok-keyword">if</span> (balance <span class="tok-operator">!=</span> <span class="tok-literal">null</span>) {</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">                cachedBalance.<span class="tok-method">set</span>(balance);</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">            }</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">        } <span class="tok-keyword">catch</span> (<span class="tok-type">Exception</span> ex) {</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">            <span class="tok-comment">// Log warning, do not crash the application or block Actuator scrapes</span></span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">        }</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">}</span></div></code></pre>
+</div>
+</section><section id="day-04-promql-mastery-and-golden-signals" class="chapter-container">
+<h1 id="day-04-promql-for-staff-engineers-golden-signal-engineering" class="chapter-title">Day 04: PromQL for Staff Engineers &amp; Golden Signal Engineering</h1>
+<p>PromQL (Prometheus Query Language) is not a general-purpose query language like SQL. It is a domain-specific vector calculation engine designed for high-concurrency evaluation of time-series streams.</p>
+<p>To build reliable Grafana dashboards and zero-flapping alert rules, a Staff SRE must understand how PromQL evaluates vectors, why <code>rate()</code> behaves differently than <code>irate()</code>, how <code>histogram_quantile()</code> performs linear interpolation across cumulative buckets, and how to formulate the Four Golden Signals (RED &amp; USE methods) for Spring Boot microservices.</p>
+<hr class="divider" />
+<h2 id="1-promql-vector-mechanics-instant-vs-range-vectors">1. PromQL Vector Mechanics: Instant vs. Range Vectors</h2>
+<p>PromQL operates on four data types:</p>
+<ol>
+<li><strong>Instant Vector</strong>: A set of time-series containing a single sample for each series, all evaluated at a specific point in time.</li>
+<li><strong>Range Vector</strong>: A set of time-series containing a buffer of samples over a specified duration (e.g., <code>[5m]</code>).</li>
+<li><strong>Scalar</strong>: A raw floating-point numeric value (e.g., <code>42.5</code>).</li>
+<li><strong>String</strong>: A raw literal text string.</li>
+</ol>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                  INSTANT VECTOR VS RANGE VECTOR                                    |
++----------------------------------------------------------------------------------------------------+
+
+  INSTANT VECTOR: http_server_requests_seconds_count{status=&quot;200&quot;}
+  At timestamp t = 10:00:00:
+  ├── Series A (pod=1): 45,210
+  └── Series B (pod=2): 48,110
+  (Can be directly graphed on a dashboard or passed to math operators)
+
+  RANGE VECTOR: http_server_requests_seconds_count{status=&quot;200&quot;}[1m]
+  Over buffer [09:59:00 - 10:00:00] (at 15s scrape interval):
+  ├── Series A: [45150 @09:59:00, 45170 @09:59:15, 45190 @09:59:30, 45210 @09:59:45]
+  └── Series B: [48050 @09:59:00, 48070 @09:59:15, 48090 @09:59:30, 48110 @09:59:45]
+  (CANNOT be graphed directly! Must be reduced via rate, irate, or increase)</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-the-mathematics-of-rates-rate-vs-irate-vs-increase">2. The Mathematics of Rates: <code>rate()</code> vs. <code>irate()</code> vs. <code>increase()</code></h2>
+<p>When calculating per-second throughput from a monotonically increasing counter (<code>http_server_requests_seconds_count</code>), choosing the wrong rate function is a common source of production alert misfires.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                   RATE VS IRATE VS INCREASE MATRIX                                 |
++----------------------------------------------------------------------------------------------------+
+
+  FUNCTION      CALCULATION MECHANISM                EXTRAPOLATION    RECOMMENDED PRODUCTION USE
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  rate()        Calculates per-second average rate   YES              Alerting rules, SLO burn rates,
+                over the ENTIRE time window          (Boundary gaps)  production dashboard graphs
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  irate()       Calculates instantaneous rate from   NO               Diagnosing brief, sub-minute
+                the LAST TWO data points in window                    spikes during incident triage
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  increase()    Calculates total counter increase    YES              Reporting total business counts
+                (Identical to rate() * seconds)      (Boundary gaps)  (e.g., total orders today)</div></code></pre>
+</div>
+<h3 id="how-rate-handles-counter-resets-boundary-extrapolation">How <code>rate()</code> Handles Counter Resets &amp; Boundary Extrapolation</h3>
+<ol>
+<li><strong>Counter Resets</strong>: When a microservice restarts or crashes, its counter resets from <code>1,000,000</code> to <code>0</code>. If <code>rate()</code> observes an adjacent sample where <span class="math">v_t &lt; v_{t-1}</span>, it assumes a process restart occurred. It adds <span class="math">v_t</span> to the previous value, preventing negative spikes!</li>
+<li><strong>Extrapolation</strong>: A range vector <code>[5m]</code> rarely aligns exactly with scrape interval boundaries. <code>rate()</code> computes the slope of the observed points and linearly extrapolates to the start and end of the requested 5-minute window.</li>
+</ol>
+<div class="callout callout-warning"><div class="callout-header"><strong>Warning</strong></div><div class="callout-body"><strong>Alerting Rule Trap</strong>: NEVER use <code>irate()</code> in alert rules! Because <code>irate()</code> only looks at the last two data points, a single momentary jitter spike will immediately trigger a pager alert, even if the overall window is healthy. Always use <code>rate()</code> with a window of at least <code>4 * scrape_interval</code> (e.g., <code>[2m]</code> or <code>[5m]</code>).</div></div>
+<hr class="divider" />
+<h2 id="3-histogram-quantile-linear-interpolation">3. Histogram Quantile Linear Interpolation</h2>
+<p>Prometheus does not store individual raw latency observations. Instead, Micrometer counts requests into cumulative buckets marked with the <code>le</code> (less than or equal to) label.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CODE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">http_server_requests_seconds_bucket{le=&quot;0.05&quot;} 1000   (1000 requests took &lt;= 50ms)
+http_server_requests_seconds_bucket{le=&quot;0.10&quot;} 1800   (1800 requests took &lt;= 100ms)
+http_server_requests_seconds_bucket{le=&quot;0.25&quot;} 2000   (2000 requests took &lt;= 250ms)
+http_server_requests_seconds_bucket{le=&quot;+Inf&quot;} 2050   (2050 requests total)</div></code></pre>
+</div>
+<p>When evaluating <code>histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le))</code>:</p>
+<ol>
+<li>Prometheus sums the rate of counts per bucket across all selected instances.</li>
+<li>It calculates the target rank count: <span class="math">0.95 \times \text{Total Requests}</span>.</li>
+<li>It finds the bucket pair <span class="math">[le_{\text{lower}}, le_{\text{upper}}]</span> where this count falls.</li>
+<li>It performs <strong>linear interpolation</strong> inside that bucket:</li>
+</ol>
+<p><span class="math">$q = le_{\text{lower}} + (le_{\text{upper}} - le_{\text{lower}}) \times \frac{\text{TargetCount} - \text{Count}_{\text{lower}}}{\text{Count}_{\text{upper}} - \text{Count}_{\text{lower}}}</span>$</p>
+<h3 id="principal-engineer-optimization-bucket-granularity">Principal Engineer Optimization: Bucket Granularity</h3>
+<p>Because Prometheus uses linear interpolation inside buckets, if your bucket boundaries are too wide (e.g., <code>le=&quot;0.1&quot;</code> and <code>le=&quot;10.0&quot;</code>), any latency spike between 100ms and 10 seconds will be smoothed across that 9.9-second gap, degrading accuracy. Always calibrate your SLA buckets closely around your microservice&#x27;s target SLOs (e.g., <code>50ms, 100ms, 200ms, 500ms, 1s</code>).</p>
+<hr class="divider" />
+<h2 id="4-the-red-method-formulas-for-spring-boot-microservices">4. The RED Method Formulas for Spring Boot Microservices</h2>
+<p>The RED Method (Rate, Errors, Duration) is the gold standard for request-driven microservice architectures.</p>
+<h3 id="4-1-rate-throughput">4.1 Rate (Throughput)</h3>
+<p>Calculate incoming requests per second, aggregated by HTTP method and URI:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># Overall Microservice Request Rate (Req/Sec)</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;}[5m]))</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"># Breakdown by endpoint</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;}[5m])) by (method, uri)</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="4-2-errors-error-rate-percentage">4.2 Errors (Error Rate Percentage)</h3>
+<p>Calculate the percentage of total requests returning HTTP 5xx server errors:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># HTTP 5xx Error Percentage (%)</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">(</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;, status=~&quot;5..&quot;}[5m]))</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">  /</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">  sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;}[5m]))</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">) * 100</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="4-3-duration-p50-p95-p99-latency">4.3 Duration (p50, p95, p99 Latency)</h3>
+<p>Calculate response time percentiles across all running pods:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># Median (p50) Latency in Seconds</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket{application=&quot;order-service&quot;}[5m])) by (le))</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"># 95th Percentile (p95) Latency in Seconds</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=&quot;order-service&quot;}[5m])) by (le))</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"># 99th Percentile (p99) Latency in Seconds</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">histogram_quantile(0.99, sum(rate(http_server_requests_seconds_bucket{application=&quot;order-service&quot;}[5m])) by (le))</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="5-the-use-method-formulas-resources-utilization-saturation-errors">5. The USE Method Formulas (Resources: Utilization, Saturation, Errors)</h2>
+<p>The USE method monitors internal system components (JVM Heap, Threads, HikariCP Connection Pools).</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                  USE METHOD TELEMETRY CHEAT SHEET                                  |
++----------------------------------------------------------------------------------------------------+
+
+  RESOURCE            METRIC NAME &amp; PromQL FORMULA
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  JVM Heap            Utilization:
+                      sum(jvm_memory_used_bytes{area=&quot;heap&quot;}) / sum(jvm_memory_max_bytes{area=&quot;heap&quot;})
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  HikariCP Database   Saturation:
+  Connections         hikaricp_connections_pending / hikaricp_connections_active
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  GC Pause Time       Saturation:
+                      rate(jvm_gc_pause_seconds_sum[5m]) / 5
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  Platform Threads    Utilization:
+                      jvm_threads_live_threads / jvm_threads_peak_threads</div></code></pre>
+</div>
+</section><section id="day-05-grafana-dashboards-as-code-and-alerting" class="chapter-container">
+<h1 id="day-05-grafana-dashboards-as-code-enterprise-alerting" class="chapter-title">Day 05: Grafana Dashboards-as-Code &amp; Enterprise Alerting</h1>
+<p>In enterprise production environments, creating Grafana dashboards by manually clicking buttons in a browser UI is an anti-pattern. Manual dashboards suffer from configuration drift, lack version control, cannot be peer-reviewed via pull requests, and vanish whenever containers or cloud clusters are recreated.</p>
+<p>This chapter covers <strong>Dashboards-as-Code</strong>, declarative provisioning, template variable architecture, and designing production alerting rules with multi-window burn rate algorithms that eliminate alert fatigue.</p>
+<hr class="divider" />
+<h2 id="1-declarative-provisioning-architecture">1. Declarative Provisioning Architecture</h2>
+<p>Grafana supports zero-touch automated bootstrap via YAML definition files placed in <code>/etc/grafana/provisioning/</code>. When Grafana boots, it reads these files and automatically configures data sources and mounts dashboards from disk into memory.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                               GRAFANA PROVISIONING PIPELINE AS CODE                                |
++----------------------------------------------------------------------------------------------------+
+
+  Repository / CI-CD Pipeline
+  ├── provisioning/datasources/datasources.yml ──► /etc/grafana/provisioning/datasources/
+  │                                                (Configures Prometheus endpoint automatically)
+  ├── provisioning/dashboards/dashboards.yml   ──► /etc/grafana/provisioning/dashboards/
+  │                                                (Registers folder providers &amp; scan paths)
+  └── dashboards/spring-boot-microservice.json ──► /var/lib/grafana/dashboards/
+                                                   (Raw JSON model of production panels)</div></code></pre>
+</div>
+<h3 id="1-1-datasource-provisioning-yaml">1.1 Datasource Provisioning YAML</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># /etc/grafana/provisioning/datasources/datasources.yml</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">apiVersion: 1</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">datasources:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">  - name: Prometheus</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    type: prometheus</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    access: proxy</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    orgId: 1</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    url: http://prometheus:9090</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">    isDefault: true</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    version: 1</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    editable: false # Prevents accidental UI modification in production!</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    jsonData:</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">      httpMethod: POST</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">      timeInterval: 5s</span></div></code></pre>
+</div>
+<h3 id="1-2-dashboard-provider-yaml">1.2 Dashboard Provider YAML</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># /etc/grafana/provisioning/dashboards/dashboards.yml</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">apiVersion: 1</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">providers:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">  - name: &#x27;Microservices Observability&#x27;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    orgId: 1</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    folder: &#x27;Microservices&#x27;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    type: file</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    disableDeletion: true</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">    updateIntervalSeconds: 10 # Hot-reloads JSON files when modified on disk!</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    allowUiUpdates: false</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    options:</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">      path: /var/lib/grafana/dashboards</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-template-variables-dynamic-multi-tenant-filtering">2. Template Variables: Dynamic Multi-Tenant Filtering</h2>
+<p>Hardcoding pod IP addresses or hostnames inside panel queries makes dashboards brittle. Staff engineers leverage <strong>Grafana Template Variables</strong> to enable seamless filtering across environments, clusters, microservice names, and individual pods.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                    HIERARCHICAL VARIABLE CASCADE                                   |
++----------------------------------------------------------------------------------------------------+
+
+  [$datasource] ──► [$application] ──► [$instance] ──► [$uri]
+     Prometheus        order-service      pod-1 (10.0.1.2)   /api/orders/{id}
+                                          pod-2 (10.0.1.3)   /api/checkout</div></code></pre>
+</div>
+<h3 id="essential-dashboard-variables-configuration">Essential Dashboard Variables Configuration:</h3>
+<ol>
+<li><strong><code>$datasource</code></strong> (Type: <code>datasource</code>):</li>
+</ol>
+<ul>
+<li>Type filter: <code>prometheus</code>. Allows toggling between production, staging, and local environments.</li>
+</ul>
+<ol>
+<li><strong><code>$application</code></strong> (Type: <code>query</code>):</li>
+</ol>
+<ul>
+<li>Query: <code>label_values(http_server_requests_seconds_count, application)</code></li>
+<li>Dynamically pulls all registered microservices emitting metrics.</li>
+</ul>
+<ol>
+<li><strong><code>$instance</code></strong> (Type: <code>query</code>):</li>
+</ol>
+<ul>
+<li>Query: <code>label_values(http_server_requests_seconds_count{application=&quot;$application&quot;}, instance)</code></li>
+<li>Enables selecting specific container replicas for pod-level debugging.</li>
+</ul>
+<ol>
+<li><strong><code>$uri</code></strong> (Type: <code>query</code>):</li>
+</ol>
+<ul>
+<li>Query: <code>label_values(http_server_requests_seconds_count{application=&quot;$application&quot;}, uri)</code></li>
+<li>Supports drilling down into individual REST controller endpoints.</li>
+</ul>
+<hr class="divider" />
+<h2 id="3-panel-engineering-the-golden-signals-layout">3. Panel Engineering: The Golden Signals Layout</h2>
+<p>A production dashboard must be structured logically to guide an engineer during a live Sev-1 outage. The top of the dashboard should display high-level service health (RED method), while the bottom provides deep JVM and infrastructure diagnostics (USE method).</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                  PRODUCTION DASHBOARD GRID LAYOUT                                  |
++----------------------------------------------------------------------------------------------------+
+
+  ROW 1: RED METHOD (Executive &amp; Service Level Indicators)
+  ┌─────────────────────────┬─────────────────────────┬─────────────────────────┐
+  │ [Rate: Req/Sec]         │ [Error Rate: 5xx %]     │ [Duration: p99 Latency] │
+  │ Stat Panel: 1,420 rps   │ Stat Panel: 0.02%       │ Stat Panel: 42 ms       │
+  │ Green Threshold: &lt; 5k   │ Red Threshold: &gt; 1.0%   │ Red Threshold: &gt; 500 ms │
+  └─────────────────────────┴─────────────────────────┴─────────────────────────┘
+
+  ROW 2: LATENCY HEATMAP &amp; ROUTE BREAKDOWN
+  ┌───────────────────────────────────────────────────┬─────────────────────────────────────────┐
+  │ Request Duration Latency Distribution (Heatmap)   │ Latency Percentiles (p50, p95, p99)     │
+  │ Visualizes outliers &amp; bimodal distributions       │ Multi-line time series graph            │
+  └───────────────────────────────────────────────────┴─────────────────────────────────────────┘
+
+  ROW 3: JVM ENGINE &amp; RESOURCE SATURATION (USE Method)
+  ┌─────────────────────────┬─────────────────────────┬─────────────────────────┐
+  │ JVM Heap Allocation     │ G1GC Pause Duration STW │ HikariCP Pool Leases    │
+  │ (Old Gen vs Eden bytes) │ (Milliseconds / Sec)    │ (Active vs Pending)     │
+  └─────────────────────────┴─────────────────────────┴─────────────────────────┘</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="4-enterprise-alerting-multi-window-multi-burn-rate-alerts">4. Enterprise Alerting: Multi-Window Multi-Burn-Rate Alerts</h2>
+<p>The classic alerting pattern—triggering a pager whenever <code>error_rate &gt; 1% for 5 minutes</code>—has two fatal flaws:</p>
+<ul>
+<li>A brief 2-minute blip will not trigger it, but a sustained 0.9% error rate over 48 hours will burn 100% of your 99.9% monthly error budget without waking up anyone.</li>
+<li>Spurious 1-minute bursts wake up on-call engineers at 3:00 AM, inducing alert fatigue.</li>
+</ul>
+<p>Google SRE and Staff Platform Architects solve this with <strong>Multi-Window Multi-Burn-Rate Alerting</strong>.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                MULTI-WINDOW BURN-RATE ALERT MATRIX                                 |
++----------------------------------------------------------------------------------------------------+
+
+  SEVERITY    BURN RATE    CONSUMES BUDGET IN    SHORT WINDOW (Fast)    LONG WINDOW (Persistence)
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  Critical    14.4x        2% of budget in 1 hr  5 minutes (Alerts)     1 hour (Sustained)
+  (Page)      (Rapid bleed)                      AND                    AND
+  ───────────────────────────────────────────────────────────────────────────────────────────────────
+  Warning     6x           5% of budget in 6 hrs 30 minutes             6 hours
+  (Ticket)    (Slow bleed)                       AND                    AND</div></code></pre>
+</div>
+<h3 id="prometheus-alert-rule-for-14-4x-burn-rate">Prometheus Alert Rule for 14.4x Burn Rate:</h3>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># alertmanager-rules.yml</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">groups:</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  - name: order-service-slo-alerts</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    rules:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">      - alert: HighErrorBudgetBurnRate</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        expr: |</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">          (</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">            sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;, status=~&quot;5..&quot;}[5m]))</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">            /</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">            sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;}[5m]))</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">          &gt; (14.4 * (1 - 0.999)))</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">          and</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">          (</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">            sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;, status=~&quot;5..&quot;}[1h]))</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">            /</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">            sum(rate(http_server_requests_seconds_count{application=&quot;order-service&quot;}[1h]))</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">          &gt; (14.4 * (1 - 0.999)))</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">        for: 2m</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        labels:</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">          severity: critical</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">          team: checkout-core</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">        annotations:</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">          summary: &quot;Order Service burning &gt; 2% of 30-day error budget in 1 hour&quot;</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">          description: &quot;Current 5m error rate is &gt; 1.44%, sustained over 1h window. Paging primary on-call.&quot;</span></div></code></pre>
+</div>
+<p>This rule evaluates both the short 5-minute window (ensuring the incident is active now) and the long 1-hour window (ensuring it is a persistent event, not a transient 10-second blip), completely eliminating phantom alerts.</p>
+</section><section id="day-06-production-microservice-docker-compose-stack" class="chapter-container">
+<h1 id="day-06-complete-containerized-microservices-stack-verification-lab" class="chapter-title">Day 06: Complete Containerized Microservices Stack &amp; Verification Lab</h1>
+<p>This final capstone chapter brings together all concepts explored across the curriculum into a runnable, production-grade microservice observability stack orchestrated via Docker Compose.</p>
+<p>The lab provisions a Spring Boot 3 microservice (<code>order-service</code>), a Prometheus server configured with a 5-second scrape frequency, and a Grafana instance with pre-provisioned data sources and dashboards.</p>
+<hr class="divider" />
+<h2 id="1-system-topology-network-architecture">1. System Topology &amp; Network Architecture</h2>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">+----------------------------------------------------------------------------------------------------+
+|                                    CONTAINER NETWORK TOPOLOGY                                      |
++----------------------------------------------------------------------------------------------------+
+
+  [ Developer Host / Browser ]
+        │
+        ├──► Port 8080 ──► [ order-service (Spring Boot 3.3.x / Java 21) ]
+        │                  ├── /api/orders (Normal traffic)
+        │                  ├── /api/orders/pay (Injected latency &amp; intermittent 500s)
+        │                  └── /actuator/prometheus (Metrics exposition)
+        │                                  ▲
+        │                                  │ Scrape GET /actuator/prometheus (5s)
+        │                                  │
+        ├──► Port 9090 ──► [ prometheus (v2.50+) ]
+        │                  └── TSDB Storage &amp; PromQL Engine
+        │                                  ▲
+        │                                  │ PromQL Queries
+        │                                  │
+        └──► Port 3000 ──► [ grafana (v10.4+) ]
+                           ├── Provisioned Datasource (Prometheus)
+                           └── Auto-Mounted Dashboard: &quot;Spring Boot Microservice Observability&quot;</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-directory-structure-of-the-lab">2. Directory Structure of the Lab</h2>
+<p>The complete runnable codebase resides in <code>code/</code>:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">code/
+├── docker-compose.yml
+├── prometheus/
+│   └── prometheus.yml
+├── grafana/
+│   ├── provisioning/
+│   │   ├── datasources/
+│   │   │   └── datasources.yml
+│   │   └── dashboards/
+│   │       └── dashboards.yml
+│   └── dashboards/
+│       └── spring-boot-observability.json
+└── order-service/
+    ├── pom.xml
+    └── src/
+        └── main/
+            ├── resources/
+            │   └── application.yml
+            └── java/com/example/orderservice/
+                ├── OrderServiceApplication.java
+                ├── controller/
+                │   └── OrderController.java
+                ├── service/
+                │   └── OrderMetricsService.java
+                └── config/
+                    └── MetricsConfig.java</div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="3-step-by-step-hands-on-execution-guide">3. Step-by-Step Hands-On Execution Guide</h2>
+<h3 id="step-1-launch-the-infrastructure">Step 1: Launch the Infrastructure</h3>
+<p>From the <code>code/</code> directory, spin up all three containers in detached mode:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TERMINAL / BASH</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-bash with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-command">cd</span> scratch/prometheus-grafana-spring-boot-book/code</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">docker compose up<span class="tok-flag"> -d</span><span class="tok-flag"> --build</span></span></div></code></pre>
+</div>
+<p>Verify that all three containers are healthy:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TERMINAL / BASH</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-bash with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">docker compose ps</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="step-2-verify-prometheus-scraping-health">Step 2: Verify Prometheus Scraping Health</h3>
+<ol>
+<li>Open Prometheus in your browser: <a href="http://localhost:9090">http://localhost:9090</a></li>
+<li>Navigate to <strong>Status ➔ Targets</strong> (<a href="http://localhost:9090/targets">http://localhost:9090/targets</a>).</li>
+<li>Confirm that the target <code>order-service (1/1 up)</code> displays state <strong>UP</strong> with a scrape duration under 25ms.</li>
+</ol>
+<p>In the Prometheus query console, run:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">PROMQL</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-promql with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">up{job=&quot;order-service&quot;}</span></div></code></pre>
+</div>
+<p>You should observe an instantaneous value of <code>1</code>.</p>
+<hr class="divider" />
+<h3 id="step-3-generate-synthetic-microservice-traffic">Step 3: Generate Synthetic Microservice Traffic</h3>
+<p>Run the following bash script to simulate live production traffic across the service:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TERMINAL / BASH</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-bash with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment"># 1. Place normal successful orders</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">for i in {<span class="tok-number">1</span>..<span class="tok-number">50</span>}; do</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  <span class="tok-command">curl</span><span class="tok-flag"> -s</span><span class="tok-flag"> -X</span> POST http://localhost:<span class="tok-number">8080</span>/api/orders \</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    -H <span class="tok-string">&quot;Content-Type: application/json&quot;</span> \</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    -d <span class="tok-string">&#x27;{&quot;customerId&quot;:&quot;cust-&#x27;</span><span class="tok-var">$i</span><span class="tok-string">&#x27;&quot;,&quot;amount&quot;:&#x27;</span>$((RANDOM % <span class="tok-number">500</span> + <span class="tok-number">10</span>))<span class="tok-string">&#x27;,&quot;itemCount&quot;:&#x27;</span>$((RANDOM % <span class="tok-number">5</span> + <span class="tok-number">1</span>))<span class="tok-string">&#x27;}&#x27;</span> &gt; /dev/null</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">  sleep <span class="tok-number">0</span>.<span class="tok-number">1</span></span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">done</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content"><span class="tok-comment"># 2. Trigger payment transactions (contains simulated latency &amp; random HTTP 500 errors)</span></span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">for i in {<span class="tok-number">1</span>..<span class="tok-number">30</span>}; do</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">  <span class="tok-command">curl</span><span class="tok-flag"> -s</span><span class="tok-flag"> -X</span> POST http://localhost:<span class="tok-number">8080</span>/api/orders/pay/ord-<span class="tok-var">$i</span> \</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    -H <span class="tok-string">&quot;Content-Type: application/json&quot;</span> \</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    -d <span class="tok-string">&#x27;{&quot;gateway&quot;:&quot;stripe&quot;}&#x27;</span> &gt; /dev/null</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">  sleep <span class="tok-number">0</span>.<span class="tok-number">2</span></span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">done</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="step-4-inspect-live-visualizations-in-grafana">Step 4: Inspect Live Visualizations in Grafana</h3>
+<ol>
+<li>Open Grafana in your browser: <a href="http://localhost:3000">http://localhost:3000</a></li>
+<li>Login with credentials:</li>
+</ol>
+<ul>
+<li><strong>Username</strong>: <code>admin</code></li>
+<li><strong>Password</strong>: <code>admin_password</code></li>
+</ul>
+<ol>
+<li>Navigate to <strong>Dashboards ➔ Microservices ➔ Spring Boot Microservice Observability</strong>.</li>
+<li>Observe the real-time telemetry panels:</li>
+</ol>
+<ul>
+<li><strong>Request Throughput (RED - Rate)</strong>: Live requests per second.</li>
+<li><strong>HTTP 5xx Error Rate % (RED - Errors)</strong>: Displays the simulated payment gateway failure rate.</li>
+<li><strong>p99 Latency (RED - Duration)</strong>: True histogram percentile reflecting artificial delays.</li>
+<li><strong>JVM Heap Allocation (USE - Utilization)</strong>: Eden vs Old Generation memory usage.</li>
+<li><strong>HikariCP Active Connections (USE - Saturation)</strong>: Live database lease counts.</li>
+</ul>
+<hr class="divider" />
+<h2 id="4-production-kubernetes-checklist">4. Production Kubernetes Checklist</h2>
+<p>When graduating this stack from Docker Compose to a production Kubernetes cluster:</p>
+<ul>
+<li>[x] <strong>Prometheus Operator &amp; ServiceMonitor</strong>: Replace static scrape configurations with declarative Kubernetes CRDs (<code>kind: ServiceMonitor</code>).</li>
+<li>[x] <strong>Management Port Isolation</strong>: Bind Spring Boot Actuator to an internal management port (<code>management.server.port: 8081</code>) to prevent exposing <code>/actuator/prometheus</code> to external ingress traffic.</li>
+<li>[x] <strong>Scrape Interval vs Scrape Timeout</strong>: Ensure <code>scrape_timeout</code> is always strictly less than <code>scrape_interval</code> (e.g., <code>scrape_interval: 15s</code>, <code>scrape_timeout: 10s</code>).</li>
+<li>[x] <strong>Cardinality Guards Active</strong>: Validate that <code>MeterFilter</code> deny rules and <code>maximumAllowableTags</code> boundaries are enabled in Spring Boot configuration.</li>
+</ul>
+</section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    function copyCode(btn) {
+      const wrapper = btn.closest('.code-block-wrapper');
+      const lineContents = wrapper.querySelectorAll('.line-content');
+      let text = '';
+      if (lineContents.length > 0) {
+        text = Array.from(lineContents).map(el => el.innerText).join('\n');
+      } else {
+        const plain = wrapper.querySelector('.code-plain');
+        text = plain ? plain.innerText : wrapper.querySelector('pre code').innerText;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        const label = btn.querySelector('.copy-label');
+        const origText = label.innerText;
+        label.innerText = 'Copied! ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          label.innerText = origText;
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>

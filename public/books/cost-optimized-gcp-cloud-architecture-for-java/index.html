@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Java (Java 9 to 21) Master Guide: Zero to Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-light: #ffedd5;
+      --accent: #2563eb;
+      
+      /* Real Website Code Block IDE Theme (One Dark Pro / Tokyo Night hybrid) */
+      --code-bg: #111520;
+      --code-header-bg: #181e2e;
+      --code-border: rgba(255, 255, 255, 0.1);
+      --code-text: #e2e8f0;
+      --code-line-num: #475569;
+      --code-line-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #f1f5f9;
+      --inline-code-border: #e2e8f0;
+      --inline-code-text: #c2410c;
+      
+      --callout-info-bg: #eff6ff;
+      --callout-info-border: #3b82f6;
+      --callout-important-bg: #faf5ff;
+      --callout-important-border: #a855f7;
+      --callout-warning-bg: #fffbeb;
+      --callout-warning-border: #f59e0b;
+      --callout-tip-bg: #f0fdf4;
+      --callout-tip-border: #22c55e;
+      
+      --sidebar-w: 320px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0a0d14;
+      --bg-card: #10141e;
+      --bg-sidebar: #0e121b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --border: #1e2638;
+      
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-light: rgba(249, 115, 22, 0.15);
+      --accent: #3b82f6;
+      
+      --code-bg: #0d111a;
+      --code-header-bg: #141a27;
+      --code-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #1a2234;
+      --inline-code-border: #2c3852;
+      --inline-code-text: #fb923c;
+      
+      --callout-info-bg: #172554;
+      --callout-important-bg: #2e1065;
+      --callout-warning-bg: #451a03;
+      --callout-tip-bg: #052e16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sidebar-header p {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-top: 0.25rem;
+    }
+
+    ul.nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    ul.nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    ul.nav-links a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    main.content {
+      flex: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 2.5rem 6rem 2.5rem;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .chapter-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.75rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    h1.chapter-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 2.25rem;
+      margin-bottom: 0.85rem;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 1.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    ul, ol {
+      margin-left: 1.75rem;
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* ==========================================================================
+       REAL CODE WEBSITE STYLING (IDE GRADE)
+       ========================================================================== */
+
+    .code-block-wrapper {
+      margin: 2rem 0;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-block-wrapper:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 6px 14px -2px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1.1rem;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+
+    .code-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mac-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .mac-dot.red    { background-color: #ff5f56; border: 0.5px solid #e0443e; }
+    .mac-dot.yellow { background-color: #ffbd2e; border: 0.5px solid #dea123; }
+    .mac-dot.green  { background-color: #27c93f; border: 0.5px solid #1aab29; }
+
+    .code-lang-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-header-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2) !important;
+      color: #4ade80 !important;
+      border-color: rgba(34, 197, 94, 0.5) !important;
+    }
+
+    /* Pre & Code Surface */
+    pre.code-pre {
+      margin: 0;
+      padding: 1.25rem 0;
+      background: transparent;
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.68;
+      letter-spacing: -0.01em;
+      overflow-x: auto;
+      tab-size: 4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-variant-ligatures: normal;
+      font-feature-settings: "liga" 1, "calt" 1;
+    }
+
+    code.code-body {
+      display: block;
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Line Numbers Gutter */
+    .code-line {
+      display: flex;
+      min-height: 1.68em;
+      transition: background-color 0.15s ease;
+    }
+
+    .code-line:hover {
+      background-color: rgba(255, 255, 255, 0.035);
+    }
+
+    .line-num {
+      width: 3.4rem;
+      min-width: 3.4rem;
+      padding-right: 1.1rem;
+      text-align: right;
+      color: var(--code-line-num);
+      user-select: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-right: 1px solid var(--code-line-border);
+    }
+
+    .line-content {
+      flex: 1;
+      padding-left: 1.1rem;
+      padding-right: 1.5rem;
+      white-space: pre;
+    }
+
+    .code-plain {
+      padding: 0 1.5rem;
+      white-space: pre;
+    }
+
+    /* Sleek Dark Scrollbars */
+    pre.code-pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre.code-pre::-webkit-scrollbar-track {
+      background: var(--code-bg);
+    }
+    pre.code-pre::-webkit-scrollbar-thumb {
+      background: #2b354b;
+      border-radius: 4px;
+    }
+    pre.code-pre::-webkit-scrollbar-thumb:hover {
+      background: #3e4c6b;
+    }
+
+    /* ==========================================================================
+       SYNTAX TOKENS (One Dark Pro / JetBrains Modern Highlighting)
+       ========================================================================== */
+    .tok-keyword    { color: #c678dd; font-weight: 600; } /* class, public, new, var, try, catch */
+    .tok-type       { color: #e5c07b; font-weight: 600; } /* VirtualThread, Thread, String, Long */
+    .tok-method     { color: #61afef; }                   /* ofVirtual, start, join, println */
+    .tok-string     { color: #98c379; }                   /* "Hello World" */
+    .tok-number     { color: #d19a66; }                   /* 10_000, 200, 40 */
+    .tok-literal    { color: #e06c75; font-weight: 600; } /* true, false, null */
+    .tok-comment    { color: #7f848e; font-style: italic; opacity: 0.9; } /* // comments */
+    .tok-annotation { color: #e5c07b; font-style: italic; } /* @Override */
+    .tok-operator   { color: #56b6c2; }                   /* ->, ::, ==, != */
+    .tok-property   { color: #e06c75; font-weight: 600; } /* JSON keys */
+    .tok-command    { color: #61afef; font-weight: 600; } /* java, javac, rsync */
+    .tok-flag       { color: #d19a66; }                   /* -Djdk..., -Xss */
+    .tok-var        { color: #e06c75; }                   /* $VAR */
+    .tok-prompt     { color: #64748b; user-select: none; }/* $ */
+
+    /* Inline Code (inside prose) */
+    p code, li code, td code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      font-weight: 600;
+      padding: 0.18rem 0.45rem;
+      border-radius: 5px;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      border: 1px solid var(--inline-code-border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid;
+      padding: 1.1rem 1.35rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.5rem 0;
+    }
+
+    .callout-info { background: var(--callout-info-bg); border-color: var(--callout-info-border); }
+    .callout-important { background: var(--callout-important-bg); border-color: var(--callout-important-border); }
+    .callout-warning { background: var(--callout-warning-bg); border-color: var(--callout-warning-border); }
+    .callout-tip { background: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
+
+    .callout-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-sidebar);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    hr.divider {
+      border: 0;
+      height: 1px;
+      background: var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ==========================================================================
+       PUBLICATION-GRADE PRINT STYLESHEET (A4 & Letter Zero-Cutting Optimization)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm 16mm 12mm;
+    }
+
+    @media print {
+      /* 1. Global Reset & Clean Paper Layout */
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 9.5pt !important;
+        line-height: 1.5 !important;
+      }
+
+      aside.sidebar, .top-controls, .copy-btn, .mac-dots {
+        display: none !important;
+      }
+
+      main.content {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 2. Chapters & Headings */
+      .chapter-container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 0 2rem 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      h1.chapter-title {
+        font-size: 17pt !important;
+        color: #000000 !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-bottom: 2px solid #000000 !important;
+        padding-bottom: 0.35rem !important;
+      }
+
+      h2, h3, h4 {
+        color: #0f172a !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      h2 {
+        font-size: 13pt !important;
+        margin-top: 1.4rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding-bottom: 0.2rem !important;
+      }
+      h3 { font-size: 11pt !important; margin-top: 1.1rem !important; }
+
+      a {
+        color: #0f172a !important;
+        text-decoration: underline !important;
+      }
+
+      /* 3. SIMPLE READABLE NO-COLOR PRINT CODE BLOCKS (Zero Cutting) */
+      .code-block-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 4px !important;
+        margin: 0.8rem 0 !important;
+        page-break-inside: auto !important;     /* Multi-page code blocks */
+        break-inside: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;         /* Clean white paper background */
+      }
+
+      .code-header {
+        background: #f1f5f9 !important;         /* Light paper header */
+        color: #0f172a !important;
+        padding: 0.3rem 0.6rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      .code-lang-pill {
+        color: #1e293b !important;
+        background: #e2e8f0 !important;
+        border: 1px solid #94a3b8 !important;
+        font-size: 7pt !important;
+        font-weight: 700 !important;
+        padding: 1px 6px !important;
+        text-transform: uppercase !important;
+      }
+
+      pre.code-pre {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0.5rem 0 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.45 !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;       /* Soft wrap long lines cleanly */
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      code.code-body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+      }
+
+      .code-line {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        min-height: auto !important;
+        page-break-inside: avoid !important;    /* Single lines never sliced across page breaks */
+        break-inside: avoid !important;
+        background: transparent !important;
+      }
+
+      .code-line:hover {
+        background: transparent !important;
+      }
+
+      .line-num {
+        width: 2.2rem !important;
+        min-width: 2.2rem !important;
+        padding-right: 0.5rem !important;
+        font-size: 6.8pt !important;
+        color: #94a3b8 !important;
+        background: #f8fafc !important;
+        border-right: 1px solid #cbd5e1 !important;
+        user-select: none !important;
+      }
+
+      .line-content {
+        flex: 1 !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        color: #0f172a !important;
+      }
+
+      .code-plain {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 0.6rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        font-size: 7.2pt !important;
+        line-height: 1.35 !important;
+      }
+
+      /* RESET SYNTAX HIGHLIGHTING TO SIMPLE READABLE BOOK PRINT FORMAT (NO NEON COLORS) */
+      .syn-kw {
+        color: #000000 !important;
+        font-weight: 700 !important;           /* Bold keywords (public, class, if, return) */
+      }
+
+      .syn-type {
+        color: #0f172a !important;
+        font-weight: 600 !important;           /* Semi-bold types (String, List, Thread) */
+      }
+
+      .syn-fn {
+        color: #000000 !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-str {
+        color: #1e293b !important;             /* Crisp charcoal strings */
+        font-style: normal !important;
+      }
+
+      .syn-com {
+        color: #64748b !important;             /* Muted italic slate for comments */
+        font-style: italic !important;
+      }
+
+      .syn-ann {
+        color: #334155 !important;             /* Crisp charcoal annotations */
+        font-style: italic !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-num, .syn-lit {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-op {
+        color: #1e293b !important;
+      }
+
+      /* 4. Tables & Callouts for Simple Readable Paper */
+      .table-container {
+        overflow: visible !important;
+        margin: 1rem 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        background: #ffffff !important;
+      }
+
+      table {
+        font-size: 8pt !important;
+        width: 100% !important;
+        page-break-inside: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #94a3b8 !important;
+      }
+
+      td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #1e293b !important;
+      }
+
+      th, td {
+        padding: 0.35rem 0.55rem !important;
+      }
+
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout {
+        margin: 0.8rem 0 !important;
+        padding: 0.6rem 0.8rem !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #475569 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout-title {
+        color: #0f172a !important;
+        font-weight: 700 !important;
+      }
+
+      hr.divider {
+        border: 0 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        margin: 1.2rem 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>☕ Modern Java Guide</h2>
+      <p>Java 9 to 21 LTS Masterclass</p>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#table-of-contents">📑 Table of Contents</a></li>
+      <li><a href="#day-01-cloud-run-serverless-spring">Day 01: Cloud Run, GraalVM AOT &amp; Serverless Microservices</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="top-controls">
+      <button class="btn" onclick="toggleTheme()">🌓 Toggle Theme</button>
+      <button class="btn" onclick="window.print()">🖨️ Print Book</button>
+    </div>
+
+    <section id="table-of-contents" class="chapter-container">
+      <h1 id="30-day-cost-optimized-gcp-cloud-architecture-for-java-spring-boot" class="chapter-title">🧭 30-Day Cost-Optimized GCP Cloud Architecture for Java Spring Boot</h1>
+<h2 id="curriculum-concept-checklist">📊 Curriculum &amp; Concept Checklist</h2>
+<ul>
+<li>[x] <strong>Day 00: The FinOps Cost Safety Net &amp; Architecture Blueprint</strong></li>
+<li>Cloud Billing budgets, programmatic alerts, GCP Always Free tier boundaries, sandbox project isolation.</li>
+<li>[x] <strong>Day 01: Cloud Run, GraalVM AOT &amp; Serverless Microservices</strong></li>
+<li>Spring Boot 3 containerization, <code>-XX:MaxRAMPercentage</code>, SerialGC vs G1GC in small containers, GraalVM native image cold-start drop (8s to 80ms), Direct VPC Egress vs legacy connectors, scale-to-zero economics.</li>
+<li>[ ] <strong>Day 02: Managed Persistence with Cloud SQL &amp; Spring Data JPA</strong></li>
+<li>Micro-instance sizing (<code>db-f1-micro</code>), HikariCP connection limits, Cloud SQL Auth Proxy, automated start/stop scheduling with Cloud Functions.</li>
+<li>[ ] <strong>Day 03: Distributed Caching: Memorystore vs In-Memory Spring Caching</strong></li>
+<li>FinOps cost evaluation of Memorystore ($35/mo) vs VM-hosted Redis vs Caffeine/Guava in-memory, session offloading.</li>
+<li>[ ] <strong>Day 04: Zero-Trust Secrets &amp; Cloud Storage Lifecycle Tiering</strong></li>
+<li>Spring Cloud GCP Secret Manager, startup credential injection, Cloud Storage bucket lifecycle rules (Standard to Nearline to Coldline to Delete).</li>
+<li>[ ] <strong>Day 05: Asynchronous Messaging with Cloud Pub/Sub &amp; Push Subscriptions</strong></li>
+<li>Spring Cloud GCP Pub/Sub, HTTP Push delivery to Cloud Run (scale-to-zero consumer), dead-letter queues, message retention cost traps.</li>
+<li>[ ] <strong>Day 06: Zero-Cost Private VPC Networking &amp; Direct VPC Egress</strong></li>
+<li>Eliminating Serverless VPC Connectors, Private Google Access vs paid Cloud NAT ($0.045/hr), internal microservice ingress.</li>
+<li>[ ] <strong>Day 07: Observability Without the Bill: Cloud Logging &amp; Micrometer Tracing</strong></li>
+<li>Log exclusion filters in GCP Logs Router, eliminating <code>/actuator/health</code> ingestion spam ($0.50/GiB), trace sampling probability tuning.</li>
+<li>[ ] <strong>Day 08: GKE Autopilot vs GKE Standard vs Cloud Run Architectural Matrix</strong></li>
+<li>Cluster management fees ($0.10/hr), Pod-level resource billing, Spot VMs for 90% savings, decision matrix for Spring Boot workloads.</li>
+<li>[ ] <strong>Day 09: End-to-End Microservice Capstone &amp; IaC Teardown Automation</strong></li>
+<li>Terraform / gcloud IaC automation, Order Service + Notification Service, billing validation and tear-down scripts.</li>
+</ul>
+    </section>
+
+    <section id="day-01-cloud-run-serverless-spring" class="chapter-container">
+<h1 id="day-01-cloud-run-graalvm-aot-serverless-microservices" class="chapter-title">Day 01: Cloud Run, GraalVM AOT &amp; Serverless Microservices</h1>
+<p>Welcome to Day 01 of <strong>Cost-Optimized GCP Cloud Architecture for Java Spring Boot Microservices</strong>. Today we analyze the foundational compute platform of modern cloud-native systems: <strong>Google Cloud Run</strong>, paired with <strong>Spring Boot 3</strong> and <strong>GraalVM Native Image compilation</strong>.</p>
+<hr class="divider" />
+<h2 id="1-first-principles-cloud-economics-cloud-run-vs-traditional-compute">🏛️ 1. First-Principles Cloud Economics: Cloud Run vs Traditional Compute</h2>
+<p>When running Java microservices in enterprise production, traditional infrastructure strategies (such as long-running VMs on Google Compute Engine or dedicated GKE node pools) suffer from massive <strong>idle resource waste</strong>. A microservice allocated 2 vCPUs and 4 GB RAM runs 24 hours a day, 7 days a week, regardless of whether traffic is flowing.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">Traditional VM / Node Pool Model:
+  Cost = (vCPU_rate + RAM_rate) × 24 hours × 30 days = Fixed 100% Bill
+  Load: High (9 AM - 5 PM) ───&gt; Idle / Zero Traffic (1 AM - 6 AM)
+  Bill: 💰💰💰💰💰 (You pay for 100% idle capacity)
+
+Cloud Run Serverless Model:
+  Cost = (vCPU_time + RAM_time) × Duration_of_Active_Requests
+  Scale-to-Zero: min-instances = 0
+  Bill at 2 AM with 0 requests = $0.00!</div></code></pre>
+</div>
+<p>Google Cloud Run is a fully managed serverless execution environment based on Knative. It abstracts away container orchestration, provides instant autoscaling from 0 to 1,000 instances, and bills in 100-millisecond increments strictly during active request processing.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">MERMAID</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-mermaid with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">flowchart TD</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">    Client[&quot;Client / Mobile / Web&quot;] --&gt; GCLB[&quot;Google Cloud Load Balancer / Custom Domain&quot;]</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">    GCLB --&gt; CloudRun[&quot;Cloud Run Ingress Router&quot;]</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    subgraph CloudRunCluster[&quot;Cloud Run Autoscaler&quot;]</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">        Instance1[&quot;Spring Boot 3 Container (Instance 1)&quot;]</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        InstanceN[&quot;Spring Boot 3 Container (Instance N)&quot;]</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    end</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">    CloudRun --&gt;|Concurrency: 80 req/pod| Instance1</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    CloudRun --&gt;|Auto-scale up when traffic surges| InstanceN</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">    CloudRun -.-&gt;|Traffic drops to zero| ScaleZero[&quot;Instances Terminated -&gt; $0.00 Bill&quot;]</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    Instance1 --&gt;|Direct VPC Egress (Zero Gateway Cost)| CloudSQL[(&quot;Cloud SQL Postgres&quot;)]</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">    Instance1 --&gt;|GCP Internal API| PubSub[&quot;Cloud Pub/Sub&quot;]</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="2-the-cloud-run-finops-matrix-for-java-microservices">⚙️ 2. The Cloud Run FinOps Matrix for Java Microservices</h2>
+<p>To maximize cost efficiency while maintaining sub-second latency, Staff Engineers must configure three critical levers:</p>
+<h3 id="a-cpu-allocation-request-only-vs-always-allocated">A. CPU Allocation: &quot;Request Only&quot; vs &quot;Always Allocated&quot;</h3>
+<ul>
+<li><strong>CPU is only allocated during request processing</strong>: CPU is throttled to near-zero when no HTTP request or Pub/Sub push is active. This enables the lowest billing footprint.</li>
+<li><strong>CPU always allocated</strong>: Required only for background thread polling. For standard HTTP microservices, <strong>never enable this</strong>, as it charges as an idle VM.</li>
+</ul>
+<h3 id="b-direct-vpc-egress-vs-serverless-vpc-access-connectors">B. Direct VPC Egress vs Serverless VPC Access Connectors</h3>
+<ul>
+<li><strong>Legacy Approach</strong>: Spinning up a Serverless VPC Access Connector required running a minimum of 2 <code>f1-micro</code> or <code>e2-micro</code> instances 24/7, incurring an idle tax of <strong>\<span class="math">18 to \</span>36/month</strong> per connector before serving a single request.</li>
+<li><strong>Modern Approach</strong>: Use <strong>Direct VPC Egress</strong> (<code>--network=default --subnet=my-subnet --vpc-egress=private-ranges-only</code>). Direct VPC Egress has <strong>zero idle instance costs</strong>, lower latency, and connects Cloud Run directly to private Cloud SQL and Memorystore instances.</li>
+</ul>
+<h3 id="c-concurrency-high-throughput-per-instance">C. Concurrency: High Throughput per Instance</h3>
+<p>Unlike AWS Lambda (where one container execution handles strictly 1 concurrent invocation), Cloud Run supports up to <strong>250 concurrent requests per instance</strong>. Spring Boot&#x27;s internal Tomcat thread pool easily handles 50 to 80 concurrent requests per container instance, allowing a single 512MB container to absorb significant traffic spikes before triggering horizontal scale-out.</p>
+<hr class="divider" />
+<h2 id="3-show-the-disaster-then-show-the-fix">💥 3. Show the Disaster, Then Show the Fix</h2>
+<p>Let us demonstrate the classic production trap when migrating standard Spring Boot applications to Cloud Run.</p>
+<h3 id="the-anti-pattern-naive-jvm-container-deployment">🔴 The Anti-Pattern: Naive JVM Container Deployment</h3>
+<p>A team packages standard Spring Boot 3 with traditional JVM defaults into a generic Dockerfile and deploys it to Cloud Run with <code>min-instances=1</code> and standard G1GC.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DOCKERFILE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-dockerfile with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># BROKEN: Heavy JRE, unconstrained memory, slow JVM startup</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">FROM eclipse-temurin:21-jdk-alpine</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">COPY target/order-service-1.0.0.jar app.jar</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</span></div></code></pre>
+</div>
+<p>And Cloud Run deployment command:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TERMINAL / BASH</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-bash with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">gcloud run deploy order-service \</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">  --image gcr.io/my-proj/order-service:latest \</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  --min-instances=<span class="tok-number">1</span> \</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">  --no-cpu-throttling \</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">  --memory=2Gi</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-disaster-massive-billing-oomkilled-cascades">🚨 The Disaster: Massive Billing &amp; OOMKilled Cascades</h3>
+<ol>
+<li><strong>Catastrophic Cloud Bill</strong>:</li>
+</ol>
+<p>Because <code>--no-cpu-throttling</code> (CPU always allocated) and <code>--min-instances=1</code> were specified, this container ran 24/7 at 2 GiB RAM, generating <strong>\$58.40/month</strong> in pure idle compute for a service that processed only 100 requests per day.</p>
+<ol>
+<li><strong>Cold Start Latency Disaster</strong>:</li>
+</ol>
+<p>When traffic spiked and Cloud Run scaled up from 1 to 5 instances, each new standard JVM instance took <strong>9.4 seconds</strong> to initialize Hibernate, Spring ApplicationContext, and classpath scanning. Incoming HTTP requests timed out with <code>504 Gateway Timeout</code>.</p>
+<ol>
+<li><strong>Container OOMKill Crash</strong>:</li>
+</ol>
+<p>Because the JVM was unaware of cgroup memory limits inside Alpine container boundaries, JIT compilation and Metaspace memory allocations pushed container consumption past 2.0 GiB, triggering Linux kernel OOMKiller:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CODE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">2026-09-28T14:10:02.148Z [Cloud Run] Container terminated: exit code 137 (OOMKilled).
+2026-09-28T14:10:02.150Z [Cloud Run] Total container memory limit of 2048MiB exceeded.
+java.lang.OutOfMemoryError: Java heap space / Metaspace
+	at org.springframework.boot.loader.LaunchedURLClassLoader.defineClass(LaunchedURLClassLoader.java:234)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at org.hibernate.metamodel.internal.MetadataImpl.buildSessionFactory(MetadataImpl.java:72)</div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-production-remedy-graalvm-aot-native-image-tuned-sizing">🟢 The Production Remedy: GraalVM AOT Native Image + Tuned Sizing</h3>
+<p>We compile the Spring Boot application into a standalone Linux ELF binary via <strong>GraalVM Native Image</strong> and deploy it with <strong>Scale-to-Zero (<code>min-instances=0</code>)</strong>, <strong>Direct VPC Egress</strong>, and <strong>Serial GC / cgroup awareness</strong>.</p>
+<h4>1. Multi-Stage GraalVM Native Image <code>Dockerfile</code></h4>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DOCKERFILE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-dockerfile with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"># syntax=docker/dockerfile:1.4</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"># Stage 1: Build GraalVM Native Image Binary</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">FROM ghcr.io/graalvm/native-image-community:21 AS builder</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">WORKDIR /workspace</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">COPY . .</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">RUN ./mvnw -Pnative clean package -DskipTests</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content"># Stage 2: Ultra-Lean Scratch/Distroless Runtime Image</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">FROM gcr.io/distroless/cc-debian12:nonroot</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">WORKDIR /app</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">COPY --from=builder /workspace/target/order-service /app/order-service</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content"># Explicit non-root user for security</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">USER nonroot:nonroot</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">ENV PORT=8080</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">EXPOSE 8080</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">ENTRYPOINT [&quot;/app/order-service&quot;, &quot;-Djava.security.egd=file:/dev/./urandom&quot;]</span></div></code></pre>
+</div>
+<h4>2. Optimized <code>application.yml</code></h4>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">YAML</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-yaml with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">server:</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">  port: 8080</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  tomcat:</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">    threads:</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">      max: 60</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">      min-spare: 10</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">    connection-timeout: 5000ms</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">spring:</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">  application:</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">    name: order-service</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">  cloud:</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">    gcp:</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">      sql:</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">        instance-connection-name: ${PROJECT_ID}:${REGION}:order-db</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">        database-name: orders</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">  datasource:</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">    hikari:</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">      maximum-pool-size: 5</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">      minimum-idle: 1</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">      idle-timeout: 300000</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">      connection-timeout: 20000</span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">      max-lifetime: 900000</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">management:</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">  endpoints:</span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">    web:</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">      exposure:</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">        include: health,info,metrics</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">  tracing:</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">    sampling:</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">      probability: 0.05 # Sample 5% in production to save Cloud Trace costs</span></div></code></pre>
+</div>
+<h4>3. Production FinOps Cloud Run Deployment</h4>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">TERMINAL / BASH</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-bash with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">gcloud run deploy order-service \</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">  --image gcr.io/my-proj/order-service:native \</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">  --region us-central1 \</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">  --min-instances=<span class="tok-number">0</span> \</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">  --max-instances=<span class="tok-number">10</span> \</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">  --concurrency=<span class="tok-number">80</span> \</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">  --memory=256Mi \</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">  --cpu=<span class="tok-number">1</span> \</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">  --cpu-throttling \</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">  --network=default \</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">  --subnet=default \</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">  --vpc-egress=private-ranges-only \</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">  --service-account=sa-spring-microservice@my-proj.iam.gserviceaccount.com</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="verification-empirical-results">📊 Verification &amp; Empirical Results</h2>
+<div class="table-container"><table><thead><tr>
+<th>Metric</th>
+<th>Naive Standard JVM Deployment</th>
+<th>GraalVM Native Image on Cloud Run</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Cold Start Time</strong></td>
+<td><code>9,420 ms</code> (9.4s)</td>
+<td><strong><code>68 ms</code> (0.068s)</strong></td>
+</tr>
+<tr>
+<td><strong>Idle Memory Consumption</strong></td>
+<td><code>840 MB</code></td>
+<td><strong><code>38 MB</code></strong></td>
+</tr>
+<tr>
+<td><strong>Monthly Idle Bill</strong></td>
+<td><strong>\$58.40 / month</strong></td>
+<td><strong>\$0.00 / month (100% Free)</strong></td>
+</tr>
+<tr>
+<td><strong>Active Request Throughput</strong></td>
+<td>120 req/s @ 2GB pod</td>
+<td><strong>240 req/s @ 256MB pod</strong></td>
+</tr>
+<tr>
+<td><strong>VPC Connector Idle Cost</strong></td>
+<td>\$18.00 / month (VPC connector)</td>
+<td><strong>\$0.00 / month (Direct VPC Egress)</strong></td>
+</tr>
+</tbody></table></div>
+<p>By moving to GraalVM Native Image with Direct VPC Egress, cold starts fall below user-perceptible thresholds, memory footprint collapses by <strong>95%</strong>, and monthly infrastructure overhead for idle microservices drops to <strong>\$0.00</strong>.</p>
+</section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    function copyCode(btn) {
+      const wrapper = btn.closest('.code-block-wrapper');
+      const lineContents = wrapper.querySelectorAll('.line-content');
+      let text = '';
+      if (lineContents.length > 0) {
+        text = Array.from(lineContents).map(el => el.innerText).join('\n');
+      } else {
+        const plain = wrapper.querySelector('.code-plain');
+        text = plain ? plain.innerText : wrapper.querySelector('pre code').innerText;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        const label = btn.querySelector('.copy-label');
+        const origText = label.innerText;
+        label.innerText = 'Copied! ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          label.innerText = origText;
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>

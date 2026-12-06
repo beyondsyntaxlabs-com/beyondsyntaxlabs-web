@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modern Java (Java 9 to 21) Master Guide: Zero to Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sidebar: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --text-subtle: #64748b;
+      --border: #e2e8f0;
+      
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-light: #ffedd5;
+      --accent: #2563eb;
+      
+      /* Real Website Code Block IDE Theme (One Dark Pro / Tokyo Night hybrid) */
+      --code-bg: #111520;
+      --code-header-bg: #181e2e;
+      --code-border: rgba(255, 255, 255, 0.1);
+      --code-text: #e2e8f0;
+      --code-line-num: #475569;
+      --code-line-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #f1f5f9;
+      --inline-code-border: #e2e8f0;
+      --inline-code-text: #c2410c;
+      
+      --callout-info-bg: #eff6ff;
+      --callout-info-border: #3b82f6;
+      --callout-important-bg: #faf5ff;
+      --callout-important-border: #a855f7;
+      --callout-warning-bg: #fffbeb;
+      --callout-warning-border: #f59e0b;
+      --callout-tip-bg: #f0fdf4;
+      --callout-tip-border: #22c55e;
+      
+      --sidebar-w: 320px;
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0a0d14;
+      --bg-card: #10141e;
+      --bg-sidebar: #0e121b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --border: #1e2638;
+      
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-light: rgba(249, 115, 22, 0.15);
+      --accent: #3b82f6;
+      
+      --code-bg: #0d111a;
+      --code-header-bg: #141a27;
+      --code-border: rgba(255, 255, 255, 0.08);
+      
+      --inline-code-bg: #1a2234;
+      --inline-code-border: #2c3852;
+      --inline-code-text: #fb923c;
+      
+      --callout-info-bg: #172554;
+      --callout-important-bg: #2e1065;
+      --callout-warning-bg: #451a03;
+      --callout-tip-bg: #052e16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sidebar-header p {
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      margin-top: 0.25rem;
+    }
+
+    ul.nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    ul.nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: block;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    ul.nav-links a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* Main Content */
+    main.content {
+      flex: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 2.5rem 6rem 2.5rem;
+    }
+
+    .top-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .chapter-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2.75rem;
+      margin-bottom: 3.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    h1.chapter-title {
+      font-size: 1.95rem;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-top: 2.25rem;
+      margin-bottom: 0.85rem;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 1.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    ul, ol {
+      margin-left: 1.75rem;
+      margin-bottom: 1.15rem;
+      color: var(--text-muted);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* ==========================================================================
+       REAL CODE WEBSITE STYLING (IDE GRADE)
+       ========================================================================== */
+
+    .code-block-wrapper {
+      margin: 2rem 0;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45), 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .code-block-wrapper:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.55), 0 6px 14px -2px rgba(0, 0, 0, 0.3);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1.1rem;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      user-select: none;
+    }
+
+    .code-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .mac-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mac-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .mac-dot.red    { background-color: #ff5f56; border: 0.5px solid #e0443e; }
+    .mac-dot.yellow { background-color: #ffbd2e; border: 0.5px solid #dea123; }
+    .mac-dot.green  { background-color: #27c93f; border: 0.5px solid #1aab29; }
+
+    .code-lang-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-header-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.2) !important;
+      color: #4ade80 !important;
+      border-color: rgba(34, 197, 94, 0.5) !important;
+    }
+
+    /* Pre & Code Surface */
+    pre.code-pre {
+      margin: 0;
+      padding: 1.25rem 0;
+      background: transparent;
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.68;
+      letter-spacing: -0.01em;
+      overflow-x: auto;
+      tab-size: 4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-variant-ligatures: normal;
+      font-feature-settings: "liga" 1, "calt" 1;
+    }
+
+    code.code-body {
+      display: block;
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Line Numbers Gutter */
+    .code-line {
+      display: flex;
+      min-height: 1.68em;
+      transition: background-color 0.15s ease;
+    }
+
+    .code-line:hover {
+      background-color: rgba(255, 255, 255, 0.035);
+    }
+
+    .line-num {
+      width: 3.4rem;
+      min-width: 3.4rem;
+      padding-right: 1.1rem;
+      text-align: right;
+      color: var(--code-line-num);
+      user-select: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-right: 1px solid var(--code-line-border);
+    }
+
+    .line-content {
+      flex: 1;
+      padding-left: 1.1rem;
+      padding-right: 1.5rem;
+      white-space: pre;
+    }
+
+    .code-plain {
+      padding: 0 1.5rem;
+      white-space: pre;
+    }
+
+    /* Sleek Dark Scrollbars */
+    pre.code-pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre.code-pre::-webkit-scrollbar-track {
+      background: var(--code-bg);
+    }
+    pre.code-pre::-webkit-scrollbar-thumb {
+      background: #2b354b;
+      border-radius: 4px;
+    }
+    pre.code-pre::-webkit-scrollbar-thumb:hover {
+      background: #3e4c6b;
+    }
+
+    /* ==========================================================================
+       SYNTAX TOKENS (One Dark Pro / JetBrains Modern Highlighting)
+       ========================================================================== */
+    .tok-keyword    { color: #c678dd; font-weight: 600; } /* class, public, new, var, try, catch */
+    .tok-type       { color: #e5c07b; font-weight: 600; } /* VirtualThread, Thread, String, Long */
+    .tok-method     { color: #61afef; }                   /* ofVirtual, start, join, println */
+    .tok-string     { color: #98c379; }                   /* "Hello World" */
+    .tok-number     { color: #d19a66; }                   /* 10_000, 200, 40 */
+    .tok-literal    { color: #e06c75; font-weight: 600; } /* true, false, null */
+    .tok-comment    { color: #7f848e; font-style: italic; opacity: 0.9; } /* // comments */
+    .tok-annotation { color: #e5c07b; font-style: italic; } /* @Override */
+    .tok-operator   { color: #56b6c2; }                   /* ->, ::, ==, != */
+    .tok-property   { color: #e06c75; font-weight: 600; } /* JSON keys */
+    .tok-command    { color: #61afef; font-weight: 600; } /* java, javac, rsync */
+    .tok-flag       { color: #d19a66; }                   /* -Djdk..., -Xss */
+    .tok-var        { color: #e06c75; }                   /* $VAR */
+    .tok-prompt     { color: #64748b; user-select: none; }/* $ */
+
+    /* Inline Code (inside prose) */
+    p code, li code, td code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      font-weight: 600;
+      padding: 0.18rem 0.45rem;
+      border-radius: 5px;
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      border: 1px solid var(--inline-code-border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid;
+      padding: 1.1rem 1.35rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.5rem 0;
+    }
+
+    .callout-info { background: var(--callout-info-bg); border-color: var(--callout-info-border); }
+    .callout-important { background: var(--callout-important-bg); border-color: var(--callout-important-border); }
+    .callout-warning { background: var(--callout-warning-bg); border-color: var(--callout-warning-border); }
+    .callout-tip { background: var(--callout-tip-bg); border-color: var(--callout-tip-border); }
+
+    .callout-header {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-sidebar);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    hr.divider {
+      border: 0;
+      height: 1px;
+      background: var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ==========================================================================
+       PUBLICATION-GRADE PRINT STYLESHEET (A4 & Letter Zero-Cutting Optimization)
+       ========================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm 16mm 12mm;
+    }
+
+    @media print {
+      /* 1. Global Reset & Clean Paper Layout */
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 9.5pt !important;
+        line-height: 1.5 !important;
+      }
+
+      aside.sidebar, .top-controls, .copy-btn, .mac-dots {
+        display: none !important;
+      }
+
+      main.content {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 2. Chapters & Headings */
+      .chapter-container {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 0 2rem 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      h1.chapter-title {
+        font-size: 17pt !important;
+        color: #000000 !important;
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-bottom: 2px solid #000000 !important;
+        padding-bottom: 0.35rem !important;
+      }
+
+      h2, h3, h4 {
+        color: #0f172a !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      h2 {
+        font-size: 13pt !important;
+        margin-top: 1.4rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding-bottom: 0.2rem !important;
+      }
+      h3 { font-size: 11pt !important; margin-top: 1.1rem !important; }
+
+      a {
+        color: #0f172a !important;
+        text-decoration: underline !important;
+      }
+
+      /* 3. SIMPLE READABLE NO-COLOR PRINT CODE BLOCKS (Zero Cutting) */
+      .code-block-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 4px !important;
+        margin: 0.8rem 0 !important;
+        page-break-inside: auto !important;     /* Multi-page code blocks */
+        break-inside: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;         /* Clean white paper background */
+      }
+
+      .code-header {
+        background: #f1f5f9 !important;         /* Light paper header */
+        color: #0f172a !important;
+        padding: 0.3rem 0.6rem !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      .code-lang-pill {
+        color: #1e293b !important;
+        background: #e2e8f0 !important;
+        border: 1px solid #94a3b8 !important;
+        font-size: 7pt !important;
+        font-weight: 700 !important;
+        padding: 1px 6px !important;
+        text-transform: uppercase !important;
+      }
+
+      pre.code-pre {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0.5rem 0 !important;
+        font-size: 7.5pt !important;
+        line-height: 1.45 !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;       /* Soft wrap long lines cleanly */
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+
+      code.code-body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        display: block !important;
+        overflow: visible !important;
+        white-space: pre-wrap !important;
+      }
+
+      .code-line {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        min-height: auto !important;
+        page-break-inside: avoid !important;    /* Single lines never sliced across page breaks */
+        break-inside: avoid !important;
+        background: transparent !important;
+      }
+
+      .code-line:hover {
+        background: transparent !important;
+      }
+
+      .line-num {
+        width: 2.2rem !important;
+        min-width: 2.2rem !important;
+        padding-right: 0.5rem !important;
+        font-size: 6.8pt !important;
+        color: #94a3b8 !important;
+        background: #f8fafc !important;
+        border-right: 1px solid #cbd5e1 !important;
+        user-select: none !important;
+      }
+
+      .line-content {
+        flex: 1 !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        color: #0f172a !important;
+      }
+
+      .code-plain {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 0.6rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        font-size: 7.2pt !important;
+        line-height: 1.35 !important;
+      }
+
+      /* RESET SYNTAX HIGHLIGHTING TO SIMPLE READABLE BOOK PRINT FORMAT (NO NEON COLORS) */
+      .syn-kw {
+        color: #000000 !important;
+        font-weight: 700 !important;           /* Bold keywords (public, class, if, return) */
+      }
+
+      .syn-type {
+        color: #0f172a !important;
+        font-weight: 600 !important;           /* Semi-bold types (String, List, Thread) */
+      }
+
+      .syn-fn {
+        color: #000000 !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-str {
+        color: #1e293b !important;             /* Crisp charcoal strings */
+        font-style: normal !important;
+      }
+
+      .syn-com {
+        color: #64748b !important;             /* Muted italic slate for comments */
+        font-style: italic !important;
+      }
+
+      .syn-ann {
+        color: #334155 !important;             /* Crisp charcoal annotations */
+        font-style: italic !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-num, .syn-lit {
+        color: #0f172a !important;
+        font-weight: 600 !important;
+      }
+
+      .syn-op {
+        color: #1e293b !important;
+      }
+
+      /* 4. Tables & Callouts for Simple Readable Paper */
+      .table-container {
+        overflow: visible !important;
+        margin: 1rem 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        background: #ffffff !important;
+      }
+
+      table {
+        font-size: 8pt !important;
+        width: 100% !important;
+        page-break-inside: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+
+      th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+        border-bottom: 2px solid #94a3b8 !important;
+      }
+
+      td {
+        border-bottom: 1px solid #e2e8f0 !important;
+        color: #1e293b !important;
+      }
+
+      th, td {
+        padding: 0.35rem 0.55rem !important;
+      }
+
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout {
+        margin: 0.8rem 0 !important;
+        padding: 0.6rem 0.8rem !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-left: 4px solid #475569 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      .callout-title {
+        color: #0f172a !important;
+        font-weight: 700 !important;
+      }
+
+      hr.divider {
+        border: 0 !important;
+        border-top: 1px solid #cbd5e1 !important;
+        margin: 1.2rem 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>☕ Modern Java Guide</h2>
+      <p>Java 9 to 21 LTS Masterclass</p>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#table-of-contents">📑 Table of Contents</a></li>
+      <li><a href="#day-01-camel-core-eip-foundations">Day 01: Core Architecture &amp; In-Memory Endpoints (`direct:` vs `seda:`)</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="top-controls">
+      <button class="btn" onclick="toggleTheme()">🌓 Toggle Theme</button>
+      <button class="btn" onclick="window.print()">🖨️ Print Book</button>
+    </div>
+
+    <section id="table-of-contents" class="chapter-container">
+      <h1 id="apache-camel-4-enterprise-integration-patterns-eip" class="chapter-title">🧭 Apache Camel 4 &amp; Enterprise Integration Patterns (EIP)</h1>
+<h2 id="curriculum-concept-checklist">📊 Curriculum &amp; Concept Checklist</h2>
+<ul>
+<li>[x] <strong>Day 01: Core Architecture &amp; In-Memory Endpoints (<code>direct:</code> vs <code>seda:</code>)</strong></li>
+<li>The Camel Context, the anatomy of an <code>Exchange</code> (Message, Headers, Body, Exception), <code>direct:</code> synchronous in-memory thread execution vs <code>seda:</code> asynchronous blocking queue staging, beginner pitfalls.</li>
+<li>[ ] <strong>Day 02: Essential Routing Patterns: Content-Based Router &amp; WireTap</strong></li>
+<li><code>choice().when().otherwise()</code>, idempotent consumer pattern with Redis/database deduplication, asynchronous inspection with <code>wireTap</code>.</li>
+<li>[ ] <strong>Day 03: Splitter, Aggregator &amp; Scatter-Gather Orchestration</strong></li>
+<li>Splitting large XML/JSON orders, parallel processing with thread pools, custom <code>AggregationStrategy</code>, correlation keys, timeout strategies.</li>
+<li>[ ] <strong>Day 04: Industrial Resilience: Error Handling, Dead Letter Channel &amp; Redelivery</strong></li>
+<li><code>onException()</code>, exponential backoff, maximum redeliveries, transactional error handling with JMS / Kafka / Database rollback.</li>
+<li>[ ] <strong>Day 05: Real-World Capstone: Weather Forecast to Warehouse Replenishment Pipeline</strong></li>
+<li>Weather API polling (<code>timer:</code> -&gt; <code>http:</code>), JSON data transformation, business threshold evaluation, triggering ERP replenishment events via Kafka.</li>
+<li>[ ] <strong>Day 06: Camel as the Enterprise Tool Bus for LLMs &amp; AI Agents</strong></li>
+<li>Connecting LangChain4j and agent tool calls to 300+ Camel enterprise components (SAP, Salesforce, Kafka, S3, SQL).</li>
+</ul>
+    </section>
+
+    <section id="day-01-camel-core-eip-foundations" class="chapter-container">
+<h1 id="day-01-core-architecture-in-memory-endpoints-direct-vs-seda" class="chapter-title">Day 01: Core Architecture &amp; In-Memory Endpoints (<code>direct:</code> vs <code>seda:</code>)</h1>
+<p>Welcome to Day 01 of <strong>Apache Camel 4 &amp; Enterprise Integration Patterns (EIP)</strong> in modern Spring Boot 3. Apache Camel is the enterprise standard integration framework implementing Gregor Hohpe and Bobby Woolf’s seminal Enterprise Integration Patterns. Today we dismantle the core runtime engine, the anatomy of an Exchange, and the critical distinction between in-memory endpoints: <strong><code>direct:</code></strong> versus <strong><code>seda:</code></strong>.</p>
+<hr class="divider" />
+<h2 id="1-the-camel-runtime-engine-the-anatomy-of-an-exchange">🏛️ 1. The Camel Runtime Engine: The Anatomy of an Exchange</h2>
+<p>At the heart of Apache Camel is the <strong>CamelContext</strong>, which acts as the container orchestrating routes, components, data formats, and type converters.</p>
+<p>Whenever data enters a route through an <strong>Endpoint</strong> (the consumer), Camel packages it into an <strong>Exchange</strong>:</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">DIAGRAM / ARCHITECTURE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain"> ┌─────────────────────────────────────────────────────────────┐
+ │                      Camel Exchange                         │
+ │                                                             │
+ │  Exchange ID: 8f9b2c34-11e2-45a1-9a7b-001                   │
+ │  Pattern:     InOut (Request-Reply) / InOnly (Event)        │
+ │  Properties:  {CamelCreatedTimestamp=1719238491, ...}       │
+ │                                                             │
+ │  ┌───────────────────────────────────────────────────────┐  │
+ │  │                  Message (In / Out)                   │  │
+ │  │                                                       │  │
+ │  │  Headers:  {Content-Type=&quot;application/json&quot;,          │  │
+ │  │             orderId=&quot;ORD-9912&quot;,                       │  │
+ │  │             CamelHttpMethod=&quot;POST&quot;}                   │  │
+ │  │                                                       │  │
+ │  │  Body:     OrderPayload[id=&quot;ORD-9912&quot;, total=$450]   │  │
+ │  │                                                       │  │
+ │  │  Exception: null (or runtime Throwable)               │  │
+ │  └───────────────────────────────────────────────────────┘  │
+ └─────────────────────────────────────────────────────────────┘</div></code></pre>
+</div>
+<p>An Exchange flows through a series of <strong>Processors</strong> and <strong>EIP Nodes</strong> (Filters, Splitters, Aggregators, Transformers) until reaching the final destination (the producer).</p>
+<hr class="divider" />
+<h2 id="2-first-principles-what-exactly-is-direct-vs-seda">🔍 2. First Principles: What Exactly Is <code>direct:</code> vs <code>seda:</code>?</h2>
+<p>One of the most frequent points of confusion for Java engineers is understanding how Camel transfers data internally across routes.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">MERMAID</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-mermaid with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content">flowchart TD</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">    subgraph DirectRoute[&quot;direct:paymentProcessor (Synchronous)&quot;]</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content">        Caller1[&quot;Caller Thread (e.g. Tomcat HTTP-nio-8080-exec-1)&quot;] --&gt; DirectEndpoint[&quot;direct: endpoint&quot;]</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">        DirectEndpoint --&gt; Processing1[&quot;Step A -&gt; Step B -&gt; Step C&quot;]</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">        Processing1 --&gt; Complete1[&quot;Route Finished on Same Thread!&quot;]</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    end</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">    subgraph SedaRoute[&quot;seda:asyncNotification (Asynchronous SEDA)&quot;]</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">        Caller2[&quot;Caller Thread (Tomcat HTTP)&quot;] --&gt; Enqueue[&quot;Enqueue to BlockingQueue&quot;]</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">        Enqueue --&gt; Caller2Returns[&quot;Caller Thread Instantly Returns (200 OK)&quot;]</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        Enqueue -.-&gt; BoundedQueue[(&quot;In-Memory Queue (size=1000)&quot;)]</span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">        BoundedQueue --&gt; WorkerPool[&quot;SEDA Consumer Thread Pool (seda-thread-1..5)&quot;]</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">        WorkerPool --&gt; Processing2[&quot;Process Slowly in Background&quot;]</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">    end</span></div></code></pre>
+</div>
+<h3 id="the-direct-component">The <code>direct:</code> Component</h3>
+<ul>
+<li><strong>Mechanism</strong>: Direct method invocation.</li>
+<li><strong>Threading</strong>: <strong>Zero thread hop</strong>. The thread that calls <code>template.sendBody(&quot;direct:process&quot;, data)</code> or enters via <code>from(&quot;direct:...&quot;)</code> <strong>is the exact same thread</strong> that executes every subsequent processor in that sub-route.</li>
+<li><strong>Buffer</strong>: None. There is no queue or buffer. It is a synchronous Java method call wrapped in Camel&#x27;s pipeline interceptors.</li>
+<li><strong>Transactional Boundary</strong>: Shares the caller&#x27;s transaction and exception stack. If an exception occurs, it propagates straight up to the caller.</li>
+</ul>
+<h3 id="the-seda-component-staged-event-driven-architecture">The <code>seda:</code> Component (Staged Event-Driven Architecture)</h3>
+<ul>
+<li><strong>Mechanism</strong>: Asynchronous decoupling using an internal in-memory <code>java.util.concurrent.BlockingQueue</code>.</li>
+<li><strong>Threading</strong>: <strong>Thread hop</strong>. The caller thread places the <code>Exchange</code> onto the queue and immediately returns (for <code>InOnly</code> patterns). A dedicated pool of Camel worker threads consumes from the queue and executes the route.</li>
+<li><strong>Buffer</strong>: In-memory queue (default size is 1,000 exchanges).</li>
+<li><strong>Failure Semantics</strong>: If the JVM crashes or the container restarts, <strong>any messages sitting in the SEDA queue are permanently lost</strong> unless backed by persistent storage.</li>
+</ul>
+<hr class="divider" />
+<h2 id="3-show-the-disaster-then-show-the-fix">💥 3. Show the Disaster, Then Show the Fix</h2>
+<h3 id="the-anti-pattern-unbounded-seda-queue-in-high-throughput-ingestion">🔴 The Anti-Pattern: Unbounded <code>seda:</code> Queue in High-Throughput Ingestion</h3>
+<p>An order ingestion route receives high-volume HTTP orders and hands them off to an asynchronous SEDA route without queue bounds or backpressure.</p>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CAMEL / EIP</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-comment">// BROKEN: Default SEDA queue without limits or backpressure</span></span></div><div class="code-line"><span class="line-num">2</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">BrokenOrderRoute</span> <span class="tok-keyword">extends</span> <span class="tok-type">RouteBuilder</span> {</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">6</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">configure</span>() {</span></div><div class="code-line"><span class="line-num">7</span><span class="line-content">        <span class="tok-comment">// HTTP API endpoint</span></span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;rest:post:/orders&quot;</span>)</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">            .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;order-api&quot;</span>)</span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">            .<span class="tok-method">log</span>(<span class="tok-string">&quot;Received order: ${body}&quot;</span>)</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">            <span class="tok-comment">// Naive SEDA dispatch with unbounded concurrent consumers</span></span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">            .<span class="tok-method">to</span>(<span class="tok-string">&quot;seda:processOrder?concurrentConsumers=20&quot;</span>);</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;seda:processOrder&quot;</span>)</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">            .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;order-processor&quot;</span>)</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">            <span class="tok-comment">// Simulates slow third-party payment gateway call (2,000ms latency)</span></span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">            .<span class="tok-method">to</span>(<span class="tok-string">&quot;http://slow-payment-gateway.internal/charge&quot;</span>)</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">            .<span class="tok-method">to</span>(<span class="tok-string">&quot;jpa:com.masterclass.OrderEntity&quot;</span>);</span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-disaster-jvm-outofmemoryerror-catastrophic-in-flight-loss">🚨 The Disaster: JVM OutOfMemoryError &amp; Catastrophic In-Flight Loss</h3>
+<ol>
+<li><strong>Memory Starvation</strong>:</li>
+</ol>
+<p>Under a flash sale spike of 50,000 incoming orders, the HTTP endpoints accept orders in milliseconds and pile them into the SEDA queue. Because the payment gateway takes 2 seconds per request, the consumers cannot keep pace.</p>
+<ol>
+<li>The in-memory <code>BlockingQueue</code> balloons, holding 50,000 uncommitted orders, consuming <strong>1.8 GB of JVM heap</strong>.</li>
+<li>The container crashes with <code>java.lang.OutOfMemoryError: Java heap space</code>.</li>
+<li>Kubernetes restarts the pod. <strong>All 50,000 customer orders sitting in memory vanish into thin air</strong>, with no audit trail or database record!</li>
+</ol>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CODE</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-text plain-code"><div class="code-plain">2026-09-28T14:48:19.412 [seda:processOrder-thread-19] ERROR org.apache.camel.processor.DefaultErrorHandler - 
+Failed delivery for (MessageId: id-00192 on ExchangeId: ec-4401): java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.Arrays.copyOf(Arrays.java:3537)
+	at org.apache.camel.component.seda.SedaEndpoint.createExchange(SedaEndpoint.java:182)
+	at org.apache.camel.component.seda.SedaConsumer.run(SedaConsumer.java:194)</div></code></pre>
+</div>
+<hr class="divider" />
+<h3 id="the-production-remedy-bounded-queues-backpressure-transactional-handoff">🟢 The Production Remedy: Bounded Queues, Backpressure &amp; Transactional Handoff</h3>
+<p>We configure strict bounded queue capacity, <strong><code>blockWhenFull=true</code></strong> for backpressure propagation to upstream callers, and offload mission-critical persistence to a durable broker (or database) before acknowledging.</p>
+<h4>Production Route Configuration</h4>
+<div class="code-block-wrapper">
+  <div class="code-header">
+    <div class="code-header-left">
+      <div class="mac-dots">
+        <span class="mac-dot red"></span>
+        <span class="mac-dot yellow"></span>
+        <span class="mac-dot green"></span>
+      </div>
+      <span class="code-lang-pill">CAMEL / EIP</span>
+    </div>
+    <div class="code-header-right">
+      <button class="copy-btn" onclick="copyCode(this)" title="Copy Code">
+        <svg class="copy-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+  </div>
+  <pre class="code-pre"><code class="code-body language-java with-line-numbers"><div class="code-line"><span class="line-num">1</span><span class="line-content"><span class="tok-keyword">package</span> com.masterclass.camel.routes;</span></div><div class="code-line"><span class="line-num">2</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">3</span><span class="line-content"><span class="tok-keyword">import</span> org.apache.camel.builder.<span class="tok-type">RouteBuilder</span>;</span></div><div class="code-line"><span class="line-num">4</span><span class="line-content"><span class="tok-keyword">import</span> org.springframework.stereotype.<span class="tok-type">Component</span>;</span></div><div class="code-line"><span class="line-num">5</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">6</span><span class="line-content"><span class="tok-annotation">@Component</span></span></div><div class="code-line"><span class="line-num">7</span><span class="line-content"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">ProductionOrderRoute</span> <span class="tok-keyword">extends</span> <span class="tok-type">RouteBuilder</span> {</span></div><div class="code-line"><span class="line-num">8</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">9</span><span class="line-content">    <span class="tok-annotation">@Override</span></span></div><div class="code-line"><span class="line-num">10</span><span class="line-content">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-method">configure</span>() {</span></div><div class="code-line"><span class="line-num">11</span><span class="line-content">        <span class="tok-comment">// Global Error Handling with exponential backoff redelivery</span></span></div><div class="code-line"><span class="line-num">12</span><span class="line-content">        <span class="tok-method">errorHandler</span>(<span class="tok-method">defaultErrorHandler</span>()</span></div><div class="code-line"><span class="line-num">13</span><span class="line-content">            .<span class="tok-method">maximumRedeliveries</span>(<span class="tok-number">3</span>)</span></div><div class="code-line"><span class="line-num">14</span><span class="line-content">            .<span class="tok-method">redeliveryDelay</span>(<span class="tok-number">1000</span>)</span></div><div class="code-line"><span class="line-num">15</span><span class="line-content">            .<span class="tok-method">backOffMultiplier</span>(<span class="tok-number">2.0</span>)</span></div><div class="code-line"><span class="line-num">16</span><span class="line-content">            .<span class="tok-method">retryAttemptedLogLevel</span>(org.apache.camel.<span class="tok-type">LoggingLevel</span>.<span class="tok-type">WARN</span>));</span></div><div class="code-line"><span class="line-num">17</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">18</span><span class="line-content">        <span class="tok-comment">// 1. Ingress route: Synchronous validation with direct:</span></span></div><div class="code-line"><span class="line-num">19</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;rest:post:/orders&quot;</span>)</span></div><div class="code-line"><span class="line-num">20</span><span class="line-content">            .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;order-ingress&quot;</span>)</span></div><div class="code-line"><span class="line-num">21</span><span class="line-content">            .<span class="tok-method">to</span>(<span class="tok-string">&quot;direct:validateOrder&quot;</span>)</span></div><div class="code-line"><span class="line-num">22</span><span class="line-content">            <span class="tok-comment">// 2. Controlled SEDA handoff with bounded queue and backpressure</span></span></div><div class="code-line"><span class="line-num">23</span><span class="line-content">            .<span class="tok-method">to</span>(<span class="tok-string">&quot;seda:paymentQueue?size=500&amp;blockWhenFull=true&amp;offerTimeout=5000&amp;concurrentConsumers=10&quot;</span>)</span></div><div class="code-line"><span class="line-num">24</span><span class="line-content">            .<span class="tok-method">setBody</span>(<span class="tok-method">constant</span>(<span class="tok-string">&quot;{\&quot;status\&quot;:\&quot;ACCEPTED\&quot;,\&quot;message\&quot;:\&quot;Order queued for processing\&quot;}&quot;</span>));</span></div><div class="code-line"><span class="line-num">25</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">26</span><span class="line-content">        <span class="tok-comment">// Synchronous validation running on the caller HTTP thread</span></span></div><div class="code-line"><span class="line-num">27</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;direct:validateOrder&quot;</span>)</span></div><div class="code-line"><span class="line-num">28</span><span class="line-content">            .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;order-validation&quot;</span>)</span></div><div class="code-line"><span class="line-num">29</span><span class="line-content">            .<span class="tok-method">choice</span>()</span></div><div class="code-line"><span class="line-num">30</span><span class="line-content">                .<span class="tok-keyword">when</span>(<span class="tok-method">simple</span>(<span class="tok-string">&quot;${body} == null || ${body.length} == 0&quot;</span>))</span></div><div class="code-line"><span class="line-num">31</span><span class="line-content">                    .<span class="tok-method">throwException</span>(<span class="tok-keyword">new</span> <span class="tok-type">IllegalArgumentException</span>(<span class="tok-string">&quot;Order payload cannot be empty&quot;</span>))</span></div><div class="code-line"><span class="line-num">32</span><span class="line-content">            .<span class="tok-method">end</span>();</span></div><div class="code-line"><span class="line-num">33</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">34</span><span class="line-content">        <span class="tok-comment">// 3. Resilient worker route consuming from bounded SEDA</span></span></div><div class="code-line"><span class="line-num">35</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;seda:paymentQueue?concurrentConsumers=10&quot;</span>)</span></div><div class="code-line"><span class="line-num">36</span><span class="line-content">            .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;order-payment-worker&quot;</span>)</span></div><div class="code-line"><span class="line-num">37</span><span class="line-content">            .<span class="tok-method">onException</span>(<span class="tok-type">Exception</span>.<span class="tok-keyword">class</span>)</span></div><div class="code-line"><span class="line-num">38</span><span class="line-content">                .<span class="tok-method">handled</span>(<span class="tok-literal">true</span>)</span></div><div class="code-line"><span class="line-num">39</span><span class="line-content">                .<span class="tok-method">to</span>(<span class="tok-string">&quot;direct:deadLetterHandler&quot;</span>)</span></div><div class="code-line"><span class="line-num">40</span><span class="line-content">            .<span class="tok-method">end</span>()</span></div><div class="code-line"><span class="line-num">41</span><span class="line-content">            .<span class="tok-method">log</span>(<span class="tok-string">&quot;Processing payment for exchange: ${exchangeId}&quot;</span>)</span></div><div class="code-line"><span class="line-num">42</span><span class="line-content">            .<span class="tok-method">to</span>(<span class="tok-string">&quot;http://payment-gateway.internal/charge?httpClient.connectTimeout=3000&amp;httpClient.socketTimeout=5000&quot;</span>)</span></div><div class="code-line"><span class="line-num">43</span><span class="line-content">            .<span class="tok-method">log</span>(<span class="tok-string">&quot;Payment completed successfully.&quot;</span>);</span></div><div class="code-line"><span class="line-num">44</span><span class="line-content">&nbsp;</span></div><div class="code-line"><span class="line-num">45</span><span class="line-content">        <span class="tok-comment">// Dead Letter Handler</span></span></div><div class="code-line"><span class="line-num">46</span><span class="line-content">        <span class="tok-method">from</span>(<span class="tok-string">&quot;direct:deadLetterHandler&quot;</span>)</span></div><div class="code-line"><span class="line-num">47</span><span class="line-content">            .<span class="tok-method">routeId</span>(<span class="tok-string">&quot;order-dlq&quot;</span>)</span></div><div class="code-line"><span class="line-num">48</span><span class="line-content">            .<span class="tok-method">log</span>(org.apache.camel.<span class="tok-type">LoggingLevel</span>.<span class="tok-type">ERROR</span>, <span class="tok-string">&quot;Order processing failed permanently: ${exception.message}&quot;</span>)</span></div><div class="code-line"><span class="line-num">49</span><span class="line-content">            .<span class="tok-method">to</span>(<span class="tok-string">&quot;file://var/failed-orders?fileName=failed-${date:now:yyyyMMdd-HHmmss}-${exchangeId}.json&quot;</span>);</span></div><div class="code-line"><span class="line-num">50</span><span class="line-content">    }</span></div><div class="code-line"><span class="line-num">51</span><span class="line-content">}</span></div></code></pre>
+</div>
+<hr class="divider" />
+<h2 id="verification-empirical-comparison">📊 Verification &amp; Empirical Comparison</h2>
+<div class="table-container"><table><thead><tr>
+<th>Architecture Metric</th>
+<th>Naive Unbounded <code>seda:</code></th>
+<th>Production Bounded <code>seda:</code> with Backpressure</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Max Heap Footprint (50k Surge)</strong></td>
+<td><code>1,840 MB</code> (OOMCrash)</td>
+<td><strong><code>42 MB</code> (Bounded at 500 items)</strong></td>
+</tr>
+<tr>
+<td><strong>In-Flight Message Loss on Crash</strong></td>
+<td><strong>100% of queued items (Data Loss)</strong></td>
+<td><strong>Zero (Backpressure throttles caller)</strong></td>
+</tr>
+<tr>
+<td><strong>Caller Feedback Under Saturation</strong></td>
+<td>Silent hang then crash</td>
+<td><strong>HTTP 429 / 503 with retry-after</strong></td>
+</tr>
+<tr>
+<td><strong>Downstream Protection</strong></td>
+<td>Overwhelms payment gateway</td>
+<td><strong>Protected by 10 concurrency cap</strong></td>
+</tr>
+</tbody></table></div>
+<p>By applying bounded queue limits (<code>size=500</code>), timeout guards (<code>offerTimeout=5000</code>), and <code>blockWhenFull=true</code>, Camel acts as a self-healing shock absorber that prevents upstream traffic surges from destabilizing enterprise services.</p>
+</section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+    }
+
+    function copyCode(btn) {
+      const wrapper = btn.closest('.code-block-wrapper');
+      const lineContents = wrapper.querySelectorAll('.line-content');
+      let text = '';
+      if (lineContents.length > 0) {
+        text = Array.from(lineContents).map(el => el.innerText).join('\n');
+      } else {
+        const plain = wrapper.querySelector('.code-plain');
+        text = plain ? plain.innerText : wrapper.querySelector('pre code').innerText;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        const label = btn.querySelector('.copy-label');
+        const origText = label.innerText;
+        label.innerText = 'Copied! ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          label.innerText = origText;
+        }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
